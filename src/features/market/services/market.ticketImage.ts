@@ -135,7 +135,7 @@ function drawPlaceholderLogo(ctx: CanvasRenderingContext2D, cx: number, top: num
 }
 
 // Dibuja el ticket y devuelve el PNG en base64 (sin el prefijo data:).
-export async function renderSaleTicketPng(ticket: SaleTicket): Promise<string> {
+async function renderSaleTicketCanvas(ticket: SaleTicket): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = 4000;
@@ -370,5 +370,42 @@ export async function renderSaleTicketPng(ticket: SaleTicket): Promise<string> {
     data[i + 3] = 255;
   }
   outCtx.putImageData(pixels, 0, 0);
-  return out.toDataURL("image/png").split(",")[1];
+  return out;
+}
+
+export async function renderSaleTicketPng(ticket: SaleTicket): Promise<string> {
+  return (await renderSaleTicketCanvas(ticket)).toDataURL("image/png").split(",")[1];
+}
+
+// El mismo ticket (con logo) como bytes ESC/POS de imagen ("GS v 0", blanco y negro), para las vias que
+// mandan bytes directo a la impresora sin QZ: WebUSB (tablet) y RawBT. Devuelve un string binario
+// (cada caracter = 1 byte). Incluye avance de papel, corte y, si se pide, el pulso del cajon.
+export async function renderSaleTicketEscPos(ticket: SaleTicket, options: { drawerKick?: boolean } = {}): Promise<string> {
+  const canvas = await renderSaleTicketCanvas(ticket);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("No se pudo dibujar el ticket.");
+  const width = canvas.width;
+  const height = canvas.height;
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  const bytesPerRow = Math.ceil(width / 8);
+  const BAND_ROWS = 128; // franjas chicas: las termicas baratas se traban con imagenes de un solo bloque enorme
+  const parts: string[] = ["\x1B\x40"];
+  for (let top = 0; top < height; top += BAND_ROWS) {
+    const rows = Math.min(BAND_ROWS, height - top);
+    const band = new Array<string>(rows * bytesPerRow);
+    for (let row = 0; row < rows; row += 1) {
+      for (let byteIndex = 0; byteIndex < bytesPerRow; byteIndex += 1) {
+        let value = 0;
+        for (let bit = 0; bit < 8; bit += 1) {
+          const x = byteIndex * 8 + bit;
+          if (x < width && pixels[((top + row) * width + x) * 4] < 128) value |= 0x80 >> bit;
+        }
+        band[row * bytesPerRow + byteIndex] = String.fromCharCode(value);
+      }
+    }
+    parts.push("\x1D\x76\x30\x00", String.fromCharCode(bytesPerRow & 0xff, bytesPerRow >> 8, rows & 0xff, rows >> 8), band.join(""));
+  }
+  parts.push("\n\n\n\n", "\x1D\x56\x41\x00");
+  if (options.drawerKick ?? true) parts.push("\x1B\x70\x00\x19\xFA");
+  return parts.join("");
 }

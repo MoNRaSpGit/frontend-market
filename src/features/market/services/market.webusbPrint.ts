@@ -1,4 +1,5 @@
 import { buildRawTicketLines, type SaleTicket } from "./market.ticketFormat";
+import { renderSaleTicketEscPos } from "./market.ticketImage";
 
 export type { SaleTicket };
 
@@ -158,13 +159,24 @@ export async function printSaleTicketByWebUsb(ticket: SaleTicket) {
     items: ticket.items.map((item) => ({ ...item, name: stripAccents(item.name) }))
   };
 
-  const lines = buildRawTicketLines(sanitizedTicket, { drawerKick: true });
+  // Ticket con diseño y logo (imagen); si no se puede dibujar, sale el de texto de siempre.
+  let lines: string[];
+  try {
+    lines = [await renderSaleTicketEscPos(ticket, { drawerKick: true })];
+  } catch (renderError) {
+    console.warn("[market-print] ticket con imagen fallo, sale el de texto.", renderError);
+    lines = buildRawTicketLines(sanitizedTicket, { drawerKick: true });
+  }
   const { device, path } = await connectPrinter(cachedUsbPrinter);
 
   try {
     for (const line of lines) {
       if (!line) continue;
-      await device.transferOut(path.endpointNumber, encodeAsBytes(line));
+      const bytes = encodeAsBytes(line);
+      // De a 4 KB: un solo transferOut gigante puede trabar la impresora.
+      for (let offset = 0; offset < bytes.length; offset += 4096) {
+        await device.transferOut(path.endpointNumber, bytes.slice(offset, offset + 4096));
+      }
     }
   } catch (error) {
     cachedUsbPrinter = null;

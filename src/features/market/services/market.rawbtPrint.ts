@@ -1,4 +1,5 @@
 import { buildRawTicketLines, type SaleTicket } from "./market.ticketFormat";
+import { renderSaleTicketEscPos } from "./market.ticketImage";
 
 export type { SaleTicket };
 
@@ -26,8 +27,14 @@ export async function printSaleTicketByRawBt(ticket: SaleTicket) {
     items: ticket.items.map((item) => ({ ...item, name: stripAccents(item.name) }))
   };
 
-  const lines = buildRawTicketLines(sanitizedTicket, { drawerKick: true });
-  const rawData = lines.join("");
+  // Ticket con diseño y logo (imagen); si no se puede dibujar, sale el de texto de siempre.
+  let rawData: string;
+  try {
+    rawData = await renderSaleTicketEscPos(ticket, { drawerKick: true });
+  } catch (renderError) {
+    console.warn("[market-print] ticket con imagen fallo, sale el de texto.", renderError);
+    rawData = buildRawTicketLines(sanitizedTicket, { drawerKick: true }).join("");
+  }
   const base64Data = window.btoa(rawData);
 
   // RawBT (app de Android) queda registrada como manejadora del esquema
