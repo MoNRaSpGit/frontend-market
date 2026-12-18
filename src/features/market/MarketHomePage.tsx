@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { createCreditSale, createProduct, createSale, findProductByBarcode, listClients, normalizeBarcode, pushLiveCart, updateProduct } from "./market.api";
+import { TenantLogo } from "./components/TenantLogo";
 import { CloseShiftModal } from "./components/CloseShiftModal";
 import { HeaderMenu } from "./components/HeaderMenu";
 import { ManualProductModal } from "./components/ManualProductModal";
@@ -318,7 +319,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
     <main className={activeTopTab === "clientes" ? "market-shell market-shell--wide" : "market-shell"}>
       <header className="market-header market-header--with-nav">
         <span className="market-kicker">
-          {user.tenantName}
+          <TenantLogo slug={user.tenantSlug} name={user.tenantName} />
           <small className="market-kicker__user">
             {user.fullName || user.username}
             {currentShift ? ` · ${currentShift.shiftName}` : ""}

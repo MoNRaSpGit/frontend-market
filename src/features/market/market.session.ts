@@ -40,3 +40,73 @@ export function onSessionExpired(handler: () => void): () => void {
   window.addEventListener(EXPIRED_EVENT, handler);
   return () => window.removeEventListener(EXPIRED_EVENT, handler);
 }
+
+// ---- Equipo vinculado (18/12/2026) ----
+// Cuando el administrador entra con su clave, el servidor le da a este equipo una llave que SOLO
+// sirve para abrir sesion de operario (sin clave) en este comercio. Con la llave guardada, la app
+// muestra "Operario / Administrador" al abrir. La clave del administrador NUNCA se guarda.
+const DEVICE_KEY = "market-device";
+const ADMIN_LIVE_KEY = "market-admin-live";
+
+export type MarketDevice = { deviceKey: string; adminUsername: string; tenantName: string; tenantSlug: string };
+
+export function getDevice(): MarketDevice | null {
+  try {
+    const raw = window.localStorage.getItem(DEVICE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<MarketDevice>;
+    if (typeof parsed.deviceKey === "string" && typeof parsed.adminUsername === "string") {
+      return {
+        deviceKey: parsed.deviceKey,
+        adminUsername: parsed.adminUsername,
+        tenantName: String(parsed.tenantName ?? ""),
+        tenantSlug: String(parsed.tenantSlug ?? "")
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function saveDevice(device: MarketDevice): void {
+  try {
+    window.localStorage.setItem(DEVICE_KEY, JSON.stringify(device));
+  } catch {
+    // ignore
+  }
+}
+
+export function clearDevice(): void {
+  try {
+    window.localStorage.removeItem(DEVICE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+// El administrador solo sigue "adentro" mientras la app esta abierta (sessionStorage): si el equipo
+// esta vinculado y la app se vuelve a abrir, vuelve a pedir la eleccion (y la clave del administrador).
+export function markAdminLive(): void {
+  try {
+    window.sessionStorage.setItem(ADMIN_LIVE_KEY, "1");
+  } catch {
+    // ignore
+  }
+}
+
+export function clearAdminLive(): void {
+  try {
+    window.sessionStorage.removeItem(ADMIN_LIVE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export function isAdminLive(): boolean {
+  try {
+    return window.sessionStorage.getItem(ADMIN_LIVE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}

@@ -109,3 +109,39 @@
 .market-shifts-config__row .market-button { flex: none; min-height: 52px; padding: 0 16px; font-size: 1rem; }
 .market-shifts-config__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .market-shifts-config__actions .market-button { min-height: 52px; font-size: 1.05rem; }
+
+/* "¿Cómo querés entrar?" y logo del comercio (18/12/2026) */
+.market-chooser { gap: 14px; }
+.market-chooser__logo { justify-self: center; }
+.market-chooser__logo-img { display: block; width: min(260px, 70vw); height: auto; }
+.market-chooser__choice {
+  display: grid;
+  gap: 4px;
+  min-height: 84px;
+  padding: 14px 18px;
+  text-align: left;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+}
+.market-chooser__choice strong { font-size: 1.35rem; }
+.market-chooser__choice span { font-size: 0.95rem; color: #64748b; }
+.market-chooser__choice:hover { border-color: #111; }
+.market-chooser__choice--admin { background: #111; border-color: #111; color: #fff; }
+.market-chooser__choice--admin span { color: #cbd5e1; }
+.market-chooser__choice:disabled { opacity: 0.6; cursor: wait; }
+.market-chooser__password { display: grid; gap: 14px; }
+.market-chooser__link {
+  justify-self: center;
+  border: none;
+  background: none;
+  padding: 6px 10px;
+  color: #64748b;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.market-tenant-logo { display: block; height: 64px; width: auto; }
+.market-tenant-name { font-weight: 800; }

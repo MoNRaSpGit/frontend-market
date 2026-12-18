@@ -225,6 +225,27 @@ export async function loginRequest(username: string, password: string): Promise<
   return readJson<{ token: string; user: MarketUser }>(response);
 }
 
+// Equipo vinculado: el administrador (con su sesion) pide la llave del equipo...
+export async function linkDeviceRequest(): Promise<string> {
+  const response = await authFetch("/market/auth/device", { method: "POST" });
+  return (await readJson<{ deviceKey: string }>(response)).deviceKey;
+}
+
+// ...y con esa llave el equipo abre sesion de operario sin clave.
+export async function operatorLoginRequest(deviceKey: string): Promise<{ token: string; user: MarketUser }> {
+  const response = await fetch(`${API_BASE_URL}/market/auth/operator`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ deviceKey })
+  });
+  return readJson<{ token: string; user: MarketUser }>(response);
+}
+
+// Cierra una sesion puntual (la del administrador, al pasar a operario).
+export async function logoutToken(token: string): Promise<void> {
+  await fetch(`${API_BASE_URL}/market/auth/logout`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
+}
+
 export async function logoutRequest(): Promise<void> {
   await authFetch("/market/auth/logout", { method: "POST" }).catch(() => undefined);
 }

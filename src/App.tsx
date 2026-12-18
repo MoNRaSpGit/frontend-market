@@ -1,36 +1,68 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { getMe, logoutRequest } from "./features/market/market.api";
-import { clearSession, getToken, onSessionExpired } from "./features/market/market.session";
+import { getMe, linkDeviceRequest, loginRequest, logoutRequest, logoutToken, operatorLoginRequest } from "./features/market/market.api";
+import {
+  clearAdminLive,
+  clearDevice,
+  clearSession,
+  getDevice,
+  getToken,
+  isAdminLive,
+  markAdminLive,
+  onSessionExpired,
+  saveDevice,
+  saveSession,
+  type MarketDevice
+} from "./features/market/market.session";
 import type { MarketShift, MarketShiftSession, MarketUser } from "./features/market/market.types";
 import { MarketHomePage } from "./features/market/MarketHomePage";
 import { LoginScreen } from "./features/market/screens/LoginScreen";
+import { RoleChooserScreen } from "./features/market/screens/RoleChooserScreen";
 import { ShiftOpenScreen } from "./features/market/screens/ShiftOpenScreen";
 
 type Me = { user: MarketUser; shifts: MarketShift[]; currentShift: MarketShiftSession | null };
 
-// Entrada de Logic Lab Market: sin sesion -> login; con sesion se carga el usuario (rol y plan),
-// los turnos y el turno abierto. Un operario de un comercio con turnos tiene que abrir el suyo
-// (turno + caja inicial) antes de vender; el administrador entra directo.
+// Entrada de Logic Lab Market.
+// - Sin equipo vinculado: usuario y contraseña. Si entra un ADMINISTRADOR, el equipo queda vinculado
+//   (el servidor le da una llave que solo abre sesion de operario) y aparece "Operario / Administrador".
+// - Con equipo vinculado: al abrir la app se elige. Operario entra SIN clave (con la llave del equipo);
+//   Administrador pide su clave (la clave nunca se guarda). El administrador no queda "abierto" al
+//   cerrar y volver a abrir la app.
+// Un operario de un comercio con turnos tiene que abrir el suyo (turno + caja inicial) antes de vender.
 export function App() {
   const [me, setMe] = useState<Me | null>(null);
+  const [device, setDevice] = useState<MarketDevice | null>(getDevice);
+  const [showChooser, setShowChooser] = useState(false);
   const [isChecking, setIsChecking] = useState(() => getToken() !== null);
 
-  const loadMe = useCallback(async () => {
+  // Carga el usuario de la sesion. Devuelve el resultado (o null si no hay sesion valida).
+  const loadMe = useCallback(async (): Promise<Me | null> => {
     try {
-      setMe(await getMe());
+      const data = await getMe();
+      setMe(data);
+      return data;
     } catch (error) {
-      // 401: la sesion venció (readJson ya la limpió); otro error: se avisa y se vuelve al login.
+      // 401: la sesion venció (readJson ya la limpió); otro error: se avisa y se vuelve a la entrada.
       if (getToken()) toast.error(error instanceof Error ? error.message : "No se pudo abrir la sesión.");
       clearSession();
       setMe(null);
+      return null;
     } finally {
       setIsChecking(false);
     }
   }, []);
 
   useEffect(() => {
-    if (getToken()) void loadMe();
+    if (!getToken()) return;
+    void (async () => {
+      const data = await loadMe();
+      // Equipo vinculado + administrador que no entro en esta apertura: se vuelve a pedir la eleccion.
+      if (data && getDevice() && data.user.role === "admin" && !isAdminLive()) {
+        await logoutRequest();
+        clearSession();
+        setMe(null);
+      }
+    })();
   }, [loadMe]);
 
   useEffect(() => onSessionExpired(() => setMe(null)), []);
@@ -38,11 +70,94 @@ export function App() {
   const handleLogout = useCallback(async () => {
     await logoutRequest();
     clearSession();
+    clearAdminLive();
+    setShowChooser(false);
     setMe(null);
   }, []);
 
+  // Entro alguien con usuario y contraseña.
+  async function handleLogin(user: MarketUser) {
+    if (user.role !== "admin") {
+      await loadMe();
+      return;
+    }
+    markAdminLive();
+    let linked: MarketDevice | null = getDevice();
+    if (!linked || linked.tenantSlug !== user.tenantSlug) {
+      try {
+        const deviceKey = await linkDeviceRequest();
+        linked = { deviceKey, adminUsername: user.username, tenantName: user.tenantName, tenantSlug: user.tenantSlug };
+        saveDevice(linked);
+        setDevice(linked);
+      } catch {
+        linked = null; // sin vincular: entra como administrador directo
+      }
+    }
+    await loadMe();
+    setShowChooser(linked !== null);
+  }
+
+  async function handleOperator() {
+    if (!device) return;
+    const previousToken = getToken();
+    try {
+      const result = await operatorLoginRequest(device.deviceKey);
+      saveSession(result.token, result.user);
+      if (previousToken) await logoutToken(previousToken); // se cierra la sesion del administrador
+    } catch (error) {
+      // Llave ya no valida (equipo desvinculado): se vuelve al ingreso con usuario y contraseña.
+      if (error instanceof Error && /vinculado/i.test(error.message)) {
+        clearDevice();
+        setDevice(null);
+      }
+      throw error;
+    }
+    clearAdminLive();
+    setShowChooser(false);
+    await loadMe();
+  }
+
+  async function handleAdminWithPassword(password: string) {
+    if (!device) return;
+    const result = await loginRequest(device.adminUsername, password);
+    if (result.user.role !== "admin") {
+      await logoutToken(result.token);
+      throw new Error("Ese usuario no es administrador.");
+    }
+    saveSession(result.token, result.user);
+    markAdminLive();
+    setShowChooser(false);
+    await loadMe();
+  }
+
+  function handleSwitchUser() {
+    const token = getToken();
+    if (token) void logoutToken(token);
+    clearSession();
+    clearAdminLive();
+    clearDevice();
+    setDevice(null);
+    setShowChooser(false);
+    setMe(null);
+  }
+
   if (isChecking) return <p className="market-scanner-status market-boot">Cargando...</p>;
-  if (!me) return <LoginScreen onLogin={() => void loadMe()} />;
+
+  if (!me || showChooser) {
+    if (device) {
+      return (
+        <RoleChooserScreen
+          device={device}
+          adminSessionActive={Boolean(me && me.user.role === "admin")}
+          onOperator={handleOperator}
+          onAdmin={() => setShowChooser(false)}
+          onAdminWithPassword={handleAdminWithPassword}
+          onSwitchUser={handleSwitchUser}
+        />
+      );
+    }
+    return <LoginScreen onLogin={(user) => void handleLogin(user)} />;
+  }
 
   const needsShift = me.user.role === "operario" && me.user.features.includes("shifts") && me.shifts.length > 0 && !me.currentShift;
   if (needsShift) {
