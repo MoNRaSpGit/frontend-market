@@ -145,3 +145,13 @@
 }
 .market-tenant-logo { display: block; height: 64px; width: auto; }
 .market-tenant-name { font-weight: 800; }
+
+/* Pestañas rapidas (Productos / Clientes) junto al menu de arriba a la derecha (18/12/2026). */
+.market-header-right { display: flex; align-items: center; gap: 10px; }
+.market-header-right .market-header-nav { gap: 8px; }
+.market-header-right .market-header-nav-tab { padding: 8px 16px; font-size: 1rem; }
+@media (max-width: 520px) {
+  .market-header-right { gap: 6px; }
+  .market-header-right .market-header-nav { gap: 6px; }
+  .market-header-right .market-header-nav-tab { padding: 7px 11px; font-size: 0.9rem; }
+}

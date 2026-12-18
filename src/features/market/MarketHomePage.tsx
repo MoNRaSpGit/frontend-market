@@ -16,6 +16,7 @@ import { createRequestKeeper } from "./market.account";
 import type { MarketClient, MarketShift, MarketShiftSession, MarketUser } from "./market.types";
 import { printSaleTicket } from "./services/market.print";
 import { TICKET_BRAND } from "./services/market.ticketImage";
+import { TENANT_TICKET_BRANDS } from "./tenantBrands";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { MarketDashboardScreen } from "./screens/MarketDashboardScreen";
 import { MonitorScreen } from "./screens/MonitorScreen";
@@ -41,6 +42,9 @@ const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 const SINGLE_REGISTER = [1];
 
 const ACTIVE_TAB_STORAGE_KEY = "market-active-top-tab";
+
+// Pestañas siempre a la vista arriba a la derecha (el resto va en el menu).
+const QUICK_TABS: MenuId[] = ["productos", "clientes"];
 
 // Acciones del menu que no son pestañas.
 type MenuId = MarketTopTab | "__cerrar-turno" | "__salir";
@@ -113,10 +117,13 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
     return () => window.clearTimeout(timeoutId);
   }, [cartItems, monitorEnabled]);
 
-  // El ticket sale con el nombre del comercio de la sesion (cada cliente el suyo).
+  // El ticket sale con la marca del comercio de la sesion (cada cliente la suya: nombre, telefono y logo).
   useEffect(() => {
-    TICKET_BRAND.name = user.tenantName.toUpperCase();
-  }, [user.tenantName]);
+    const brand = TENANT_TICKET_BRANDS[user.tenantSlug] ?? {};
+    TICKET_BRAND.name = brand.logoHasName ? "" : user.tenantName.toUpperCase();
+    TICKET_BRAND.phone = brand.phone ?? "";
+    TICKET_BRAND.logoFile = brand.logoFile ?? "";
+  }, [user.tenantName, user.tenantSlug]);
 
   function handleMenuSelect(id: MenuId) {
     if (id === "__salir") {
@@ -326,11 +333,30 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
           </small>
         </span>
 
-        <HeaderMenu
-          items={menuItems}
-          activeId={activeTopTab}
-          onSelect={handleMenuSelect}
-        />
+        <div className="market-header-right">
+          {/* Productos y Clientes quedan a la vista como pestañas; el resto, en el menu. */}
+          <nav className="market-header-nav" role="tablist" aria-label="Secciones principales">
+            {menuItems
+              .filter((item) => QUICK_TABS.includes(item.id))
+              .map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTopTab === item.id}
+                  className={activeTopTab === item.id ? "market-header-nav-tab is-active" : "market-header-nav-tab"}
+                  onClick={() => handleMenuSelect(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+          </nav>
+          <HeaderMenu
+            items={menuItems.filter((item) => !QUICK_TABS.includes(item.id))}
+            activeId={activeTopTab}
+            onSelect={handleMenuSelect}
+          />
+        </div>
       </header>
 
       {isClosingShift && currentShift ? (
