@@ -187,6 +187,9 @@
 .market-dashboard-stats--grid .market-dashboard-stat { padding: 14px; }
 .market-dashboard-stats--grid .market-dashboard-stat__value { font-size: 1.5rem; }
 .market-dashboard-stat--wide { grid-column: 1 / -1; }
+/* Solo un marquito de color (mismos tonos que las fichas de pago): Efectivo verde, POS azul. */
+.market-dashboard-stats--grid .market-dashboard-stat--cash { border: 2px solid #16a34a; }
+.market-dashboard-stats--grid .market-dashboard-stat--pos { border: 2px solid #2563eb; }
 
 /* Cartel "Hay una nueva actualizacion" (faltaban estos estilos: el cartel se renderizaba sin forma y no se veia). */
 .update-banner {

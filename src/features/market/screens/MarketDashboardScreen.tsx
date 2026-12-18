@@ -166,12 +166,12 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
             </div>
             {byMethod ? (
               <>
-                <div className="market-dashboard-stat">
+                <div className="market-dashboard-stat market-dashboard-stat--cash">
                   <span className="market-dashboard-stat__label">Efectivo</span>
                   <strong className="market-dashboard-stat__value">{formatCurrency(byMethod.efectivo.amount)}</strong>
                   <span className="market-dashboard-stat__hint">{byMethod.efectivo.count} venta(s)</span>
                 </div>
-                <div className="market-dashboard-stat">
+                <div className="market-dashboard-stat market-dashboard-stat--pos">
                   <span className="market-dashboard-stat__label">POS</span>
                   <strong className="market-dashboard-stat__value">{formatCurrency(byMethod.tarjeta.amount)}</strong>
                   <span className="market-dashboard-stat__hint">{byMethod.tarjeta.count} venta(s)</span>
