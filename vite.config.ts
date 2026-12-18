@@ -6,6 +6,8 @@ import react from "@vitejs/plugin-react";
 
 const packageJson = JSON.parse(readFileSync(resolve(__dirname, "package.json"), "utf8")) as { version?: string };
 const frontendVersion = packageJson.version || "0.1.0";
+// Nivel de reinicio: si una version nueva lo sube, la actualizacion cierra la sesion (ver restart-level.json).
+const restartLevel = (JSON.parse(readFileSync(resolve(__dirname, "restart-level.json"), "utf8")) as { restartLevel?: number }).restartLevel ?? 0;
 
 function resolveGitShortSha() {
   try {
@@ -31,6 +33,7 @@ export default defineConfig(({ mode }) => {
       version: frontendVersion,
       releaseSha: frontendReleaseSha,
       releaseCreatedAt: frontendReleaseCreatedAt,
+      restartLevel,
       environment: mode
     },
     null,
@@ -63,7 +66,8 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_VERSION__: JSON.stringify(frontendVersion),
       __APP_RELEASE_SHA__: JSON.stringify(frontendReleaseSha),
-      __APP_RELEASE_CREATED_AT__: JSON.stringify(frontendReleaseCreatedAt)
+      __APP_RELEASE_CREATED_AT__: JSON.stringify(frontendReleaseCreatedAt),
+      __APP_RESTART_LEVEL__: JSON.stringify(restartLevel)
     }
   };
 });

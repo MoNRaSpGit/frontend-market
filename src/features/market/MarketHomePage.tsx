@@ -13,7 +13,7 @@ import { ScannerQuickAddModal } from "./components/ScannerQuickAddModal";
 import { SelectClientModal } from "./components/SelectClientModal";
 import { useMarketCart } from "./hooks/useMarketCart";
 import { createRequestKeeper } from "./market.account";
-import type { MarketClient, MarketShift, MarketShiftSession, MarketUser } from "./market.types";
+import type { CartItem, MarketClient, MarketPaymentMethod, MarketShift, MarketShiftSession, MarketUser } from "./market.types";
 import { printSaleTicket } from "./services/market.print";
 import { TICKET_BRAND } from "./services/market.ticketImage";
 import { TENANT_TICKET_BRANDS } from "./tenantBrands";
@@ -31,8 +31,6 @@ import { setAppBusy } from "../../shared/state/appActivity";
 type MarketTopTab = "productos" | "stock" | "panel" | "clientes" | "mes" | "turnos" | "monitoreo";
 
 const NOT_FOUND_MESSAGE = "Producto no encontrado.";
-// No se elige medio de pago en la UI (igual que Piloto): siempre efectivo.
-const FIXED_PAYMENT_METHOD = "efectivo" as const;
 // Atajo de teclado: cualquiera de las 4 flechas abre "Producto manual". Arriba
 // y abajo abren incluso escribiendo; izquierda y derecha se dejan para mover
 // el cursor dentro de un campo de texto.
@@ -263,28 +261,33 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
     setIsManualOpen(false);
   }
 
-  // Cobrar: la venta se confirma primero; el ticket se imprime aparte, sin
-  // esperar, asi un problema de impresora nunca traba la venta.
-  async function handleCharge(shouldPrint: boolean) {
+  // Imprime el ticket aparte, sin esperar: un problema de impresora nunca traba la venta.
+  function printTicketAsync(items: CartItem[], total: number, paymentMethod: MarketPaymentMethod) {
+    void printSaleTicket({
+      externalId: `market-${Date.now()}`,
+      chargedAtIso: new Date().toISOString(),
+      paymentMethod,
+      items,
+      total
+    }).catch((printError) => {
+      toast.error(printError instanceof Error ? `No se pudo imprimir: ${printError.message}` : "No se pudo imprimir el ticket.");
+    });
+  }
+
+  // Cobrar (18/12/2026): el medio de pago se elige en el modal y el ticket sale de una. Efectivo y
+  // POS cobran y listo; Cuenta corriente abre el selector de cliente (y al confirmar, imprime).
+  async function handleCharge(method: MarketPaymentMethod) {
+    if (method === "credito") {
+      await handleOpenFiar();
+      return true;
+    }
     try {
       const ticketItems = cartItems;
       const ticketTotal = total;
-      await createSale(cartItems, FIXED_PAYMENT_METHOD);
+      await createSale(cartItems, method);
       clearCart();
       toast.success("Venta confirmada.");
-
-      if (shouldPrint) {
-        void printSaleTicket({
-          externalId: `market-${Date.now()}`,
-          chargedAtIso: new Date().toISOString(),
-          paymentMethod: FIXED_PAYMENT_METHOD,
-          items: ticketItems,
-          total: ticketTotal
-        }).catch((printError) => {
-          toast.error(printError instanceof Error ? `No se pudo imprimir: ${printError.message}` : "No se pudo imprimir el ticket.");
-        });
-      }
-
+      printTicketAsync(ticketItems, ticketTotal, method);
       return true;
     } catch (chargeError) {
       toast.error(chargeError instanceof Error ? chargeError.message : "No se pudo confirmar la venta.");
@@ -292,7 +295,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
     }
   }
 
-  // Fiar: boton aparte de "Cobrar". Venta y boleta se guardan juntas.
+  // Cuenta corriente: venta y boleta se guardan juntas.
   async function handleOpenFiar() {
     try {
       const clients = await listClients();
@@ -310,11 +313,14 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       const requestId = creditRequest.current.idFor(
         JSON.stringify([clientId, cartItems.map((item) => [item.productId, item.name, item.price, item.quantity])])
       );
+      const ticketItems = cartItems;
+      const ticketTotal = total;
       await createCreditSale(requestId, clientId, cartItems);
       creditRequest.current.done();
       clearCart();
       setFiarClients(null);
-      toast.success("Venta a credito registrada.");
+      toast.success("Venta a cuenta corriente registrada.");
+      printTicketAsync(ticketItems, ticketTotal, "credito");
     } catch (chargeError) {
       toast.error(chargeError instanceof Error ? chargeError.message : "No se pudo registrar la venta a credito.");
     } finally {
@@ -408,8 +414,6 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
                 onOpen={() => setIsCheckoutOpen(true)}
                 onClose={() => setIsCheckoutOpen(false)}
                 onCharge={handleCharge}
-                canPrint
-                onFiar={() => void handleOpenFiar()}
               />
             </>
           ) : (

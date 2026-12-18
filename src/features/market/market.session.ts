@@ -14,7 +14,17 @@ export function getToken(): string | null {
   }
 }
 
+// Carrito en curso (ver useMarketCart.ts): se borra al entrar o salir de una sesion.
+function clearStoredCart(): void {
+  try {
+    window.sessionStorage.removeItem("market-cart-v1");
+  } catch {
+    // ignore
+  }
+}
+
 export function saveSession(token: string, user: MarketUser): void {
+  clearStoredCart();
   try {
     window.localStorage.setItem(TOKEN_KEY, token);
     window.localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -24,6 +34,7 @@ export function saveSession(token: string, user: MarketUser): void {
 }
 
 export function clearSession(): void {
+  clearStoredCart();
   try {
     window.localStorage.removeItem(TOKEN_KEY);
     window.localStorage.removeItem(USER_KEY);
@@ -109,4 +120,31 @@ export function isAdminLive(): boolean {
   } catch {
     return false;
   }
+}
+
+// ---- Actualizacion que exige volver a entrar (18/12/2026) ----
+// Una actualizacion normal NO toca la sesion (queda todo donde estaba). Solo si la version nueva
+// sube restartLevel (restart-level.json) se anota este aviso antes de recargar; al arrancar se
+// cierra la sesion UNA vez. Devuelve el token viejo (para cerrarlo tambien en el servidor).
+const FORCE_RELOGIN_KEY = "market-force-relogin";
+
+export function markForceRelogin(): void {
+  try {
+    window.localStorage.setItem(FORCE_RELOGIN_KEY, "1");
+  } catch {
+    // ignore
+  }
+}
+
+export function consumeForceRelogin(): { token: string | null } | null {
+  try {
+    if (window.localStorage.getItem(FORCE_RELOGIN_KEY) !== "1") return null;
+    window.localStorage.removeItem(FORCE_RELOGIN_KEY);
+  } catch {
+    return null;
+  }
+  const token = getToken();
+  clearSession();
+  clearAdminLive();
+  return { token };
 }

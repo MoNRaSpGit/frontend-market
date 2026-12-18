@@ -1,0 +1,4 @@
+{
+  "restartLevel": 0,
+  "nota": "Subir este numero SOLO cuando una actualizacion exige que todos vuelvan a entrar (cambio de sesion/estructura de datos locales). Si no se toca, la actualizacion deja la app donde estaba (sesion, caja, carrito)."
+}

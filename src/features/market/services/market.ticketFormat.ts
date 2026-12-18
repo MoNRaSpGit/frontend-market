@@ -54,8 +54,8 @@ function divider() {
 }
 
 export function paymentMethodLabel(method: MarketPaymentMethod) {
-  if (method === "tarjeta") return "Tarjeta";
-  if (method === "credito") return "Credito";
+  if (method === "tarjeta") return "POS";
+  if (method === "credito") return "Cuenta corriente";
   return "Efectivo";
 }
 

@@ -7,6 +7,7 @@ import {
   clearSession,
   getDevice,
   getToken,
+  consumeForceRelogin,
   isAdminLive,
   markAdminLive,
   onSessionExpired,
@@ -19,6 +20,11 @@ import { MarketHomePage } from "./features/market/MarketHomePage";
 import { LoginScreen } from "./features/market/screens/LoginScreen";
 import { RoleChooserScreen } from "./features/market/screens/RoleChooserScreen";
 import { ShiftOpenScreen } from "./features/market/screens/ShiftOpenScreen";
+
+// Actualizacion "importante" (restart-level.json): cierra la sesion una sola vez, ANTES de arrancar.
+// El equipo sigue vinculado, asi que el operario vuelve a entrar con un toque.
+const forcedRelogin = consumeForceRelogin();
+if (forcedRelogin?.token) void logoutToken(forcedRelogin.token).catch(() => undefined);
 
 type Me = { user: MarketUser; shifts: MarketShift[]; currentShift: MarketShiftSession | null };
 

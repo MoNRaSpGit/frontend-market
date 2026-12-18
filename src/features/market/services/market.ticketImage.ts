@@ -26,7 +26,7 @@ export const TICKET_BRAND = {
 const WIDTH = 576;
 const PAD = 22;
 const FONT = '"Segoe UI", Arial, sans-serif';
-const PAYMENT_TEXT = { efectivo: "EFECTIVO", tarjeta: "TARJETA", credito: "CRÉDITO" } as const;
+const PAYMENT_TEXT = { efectivo: "EFECTIVO", tarjeta: "POS", credito: "CTA. CORRIENTE" } as const;
 
 // ---------- iconos (dibujos en negro, viewBox 24x24) ----------
 type Icon = (ctx: CanvasRenderingContext2D) => void;

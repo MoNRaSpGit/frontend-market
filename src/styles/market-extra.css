@@ -155,3 +155,7 @@
   .market-header-right .market-header-nav { gap: 6px; }
   .market-header-right .market-header-nav-tab { padding: 7px 11px; font-size: 0.9rem; }
 }
+
+/* Elegir medio de pago al cobrar (18/12/2026) */
+.market-pay-choices { display: grid; gap: 10px; margin-top: 8px; }
+.market-pay-choices .market-button { width: 100%; min-height: 64px; font-size: 1.25rem; }

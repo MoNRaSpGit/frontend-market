@@ -16,6 +16,8 @@ import type { CartItem, MarketProduct } from "../market.types";
 // nada mas -- agregar un 3 al array alcanza para tener "Caja 3".
 export type MarketRegisterId = number;
 
+const CART_STORAGE_KEY = "market-cart-v1";
+
 export const DEFAULT_MARKET_REGISTER_IDS: MarketRegisterId[] = [1, 2];
 
 type RegisterState = {
@@ -32,20 +34,65 @@ function createEmptyRegisterState(): RegisterState {
   return { cartItems: [], lastScannedProductId: null };
 }
 
+// El carrito sobrevive a F5 y a las recargas por actualizacion (18/12/2026,
+// pedido explicito: "que quede donde está"). Vive en sessionStorage: solo en
+// ESA pestana y hasta cerrarla. Se borra al entrar o salir de una sesion
+// (ver saveSession/clearSession en market.session.ts), asi un operario nunca
+// hereda el carrito de otro.
+type StoredCart = { active: number; registers: Record<string, RegisterState> };
+
+function readStoredCart(registerIds: MarketRegisterId[]): StoredCart | null {
+  try {
+    const raw = window.sessionStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredCart>;
+    if (!parsed || typeof parsed.registers !== "object" || parsed.registers === null) return null;
+    const registers: Record<string, RegisterState> = {};
+    for (const id of registerIds) {
+      const stored = (parsed.registers as Record<string, Partial<RegisterState>>)[String(id)];
+      const items = Array.isArray(stored?.cartItems)
+        ? stored.cartItems.filter(
+            (item) =>
+              item && typeof item.productId === "number" && typeof item.price === "number" && typeof item.quantity === "number" && item.quantity > 0
+          )
+        : [];
+      registers[String(id)] = {
+        cartItems: items,
+        lastScannedProductId: typeof stored?.lastScannedProductId === "number" ? stored.lastScannedProductId : null
+      };
+    }
+    return { active: typeof parsed.active === "number" ? parsed.active : registerIds[0], registers };
+  } catch {
+    return null;
+  }
+}
+
 export function useMarketCart(registerIds: MarketRegisterId[] = DEFAULT_MARKET_REGISTER_IDS) {
-  const [activeRegisterId, setActiveRegisterId] = useState<MarketRegisterId>(() =>
-    uiRestoredAfterUpdate && registerIds.includes(uiRestoredAfterUpdate.registerId) ? uiRestoredAfterUpdate.registerId : registerIds[0]
-  );
+  const [storedCart] = useState(() => readStoredCart(registerIds));
+  const [activeRegisterId, setActiveRegisterId] = useState<MarketRegisterId>(() => {
+    if (storedCart && registerIds.includes(storedCart.active)) return storedCart.active;
+    return uiRestoredAfterUpdate && registerIds.includes(uiRestoredAfterUpdate.registerId) ? uiRestoredAfterUpdate.registerId : registerIds[0];
+  });
   useEffect(() => {
     reportUiState({ registerId: activeRegisterId });
   }, [activeRegisterId]);
   const [registers, setRegisters] = useState<Record<MarketRegisterId, RegisterState>>(() =>
-    Object.fromEntries(registerIds.map((id) => [id, createEmptyRegisterState()]))
+    Object.fromEntries(registerIds.map((id) => [id, storedCart?.registers[String(id)] ?? createEmptyRegisterState()]))
   );
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ active: activeRegisterId, registers } satisfies StoredCart));
+    } catch {
+      // Sin storage: el carrito sigue funcionando, solo no sobrevive a la recarga.
+    }
+  }, [registers, activeRegisterId]);
   // Ids manuales negativos: UN SOLO contador global (no uno por caja), para
   // que nunca se repitan aunque dos cajas tengan items manuales cargados
   // al mismo tiempo.
-  const nextManualIdRef = useRef(-1);
+  // Si hay carrito restaurado, se sigue desde el id manual mas bajo para no repetir.
+  const nextManualIdRef = useRef(
+    Math.min(0, ...Object.values(registers).flatMap((register) => register.cartItems.map((item) => item.productId))) - 1
+  );
 
   const activeRegister = registers[activeRegisterId];
   const cartItems = activeRegister.cartItems;

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { markForceRelogin } from "../../features/market/market.session";
+import { saveUiForUpdateReload } from "../state/appActivity";
 import { fetchPublishedFrontendBuildMeta, FRONTEND_BUILD_INFO } from "../build";
 
 const UPDATE_CHECK_INTERVAL_MS = 2 * 60 * 1000;
@@ -45,6 +47,8 @@ async function clearAppCache() {
 export function AppUpdateNotice() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
+  // true = la version nueva exige volver a entrar (sube restartLevel); false = queda todo donde estaba.
+  const [needsRelogin, setNeedsRelogin] = useState(false);
 
   useEffect(() => {
     if (!import.meta.env.PROD) return;
@@ -56,6 +60,7 @@ export function AppUpdateNotice() {
         const published = await fetchPublishedFrontendBuildMeta();
         if (mounted && published.releaseSha && published.releaseSha !== FRONTEND_BUILD_INFO.releaseSha) {
           setUpdateAvailable(true);
+          setNeedsRelogin((published.restartLevel ?? 0) > (FRONTEND_BUILD_INFO.restartLevel ?? 0));
         }
       } catch {
         // Silencioso: se reintenta solo en el proximo chequeo.
@@ -82,6 +87,11 @@ export function AppUpdateNotice() {
   function handleUpdate() {
     if (progress !== null) return;
     setProgress(0);
+
+    // Actualizacion normal: caja, carrito, modo y sesion siguen como estaban.
+    // Solo si la version nueva lo exige, se cierra la sesion al recargar.
+    if (needsRelogin) markForceRelogin();
+    else saveUiForUpdateReload();
 
     const cleanup = clearAppCache();
     const startedAt = Date.now();
@@ -125,7 +135,7 @@ export function AppUpdateNotice() {
 
   return (
     <aside className="update-banner" role="status" aria-live="polite">
-      <strong>Hay una nueva actualización</strong>
+      <strong>{needsRelogin ? "Actualización importante: se vuelve a entrar" : "Hay una nueva actualización"}</strong>
       <button type="button" className="pl-button pl-button--primary" onClick={handleUpdate}>
         Actualizar
       </button>
