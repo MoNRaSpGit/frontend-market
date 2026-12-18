@@ -1,0 +1,173 @@
+export type MarketProductStatus = "active" | "inactive";
+
+export type MarketProduct = {
+  id: number;
+  name: string;
+  barcode: string;
+  price: number;
+  stock: number;
+  imageUrl: string | null;
+  status: MarketProductStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MarketPaymentMethod = "efectivo" | "tarjeta" | "credito";
+
+export type MarketSale = {
+  id: number;
+  totalAmount: number;
+  itemsCount: number;
+  paymentMethod: MarketPaymentMethod;
+  createdAt: string;
+};
+
+export type CartItem = {
+  productId: number;
+  name: string;
+  price: number;
+  quantity: number;
+  imageUrl: string | null;
+  // Stock del producto del catalogo (las lineas manuales no tienen).
+  stock?: number;
+  // Codigo desconocido escaneado (si se usara): al editar la linea se crea el producto.
+  pendingBarcode?: string | null;
+};
+
+// "Panel de control" -- Modo Pro (24/09/2026): ventas, ganancia (30% de
+// las ventas) y el detalle de cada venta del dia ("Movimientos").
+export type MarketSaleMovementItem = {
+  name: string;
+  quantity: number;
+  // Pedido explicito (24/09/2026): "hacerle click a la venta que muestre
+  // en detalle los productos, uno arriba del otro, con el precio".
+  unitPrice: number;
+  lineTotal: number;
+};
+
+export type MarketSaleMovement = {
+  id: number;
+  displayNumber: number;
+  createdAt: string;
+  totalAmount: number;
+  paymentMethod: MarketPaymentMethod;
+  items: MarketSaleMovementItem[];
+};
+
+export type MarketAccountPayment = {
+  id: number;
+  clientId: number;
+  amount: number;
+  createdAt: string;
+  closedByPaymentId: number | null;
+  voided: boolean;
+};
+
+export type MarketAccountHistory = {
+  clients: MarketClient[];
+  entries: MarketAccountEntry[];
+  payments: MarketAccountPayment[];
+};
+
+export type MarketSalesSummary = {
+  date: string;
+  salesCount: number;
+  totalAmount: number;
+  profitAmount: number;
+  profitMarginRatio: number;
+  sales: MarketSaleMovement[];
+  // Cobros de cuentas del dia (no suman a las ventas).
+  accountPayments?: { id: number; clientName: string; amount: number; createdAt: string }[];
+  accountPaymentsAmount?: number;
+};
+
+// Clientes / cuenta corriente (06/10/2026): venta a credito ligada a un
+// cliente. El saldo es siempre la suma de sus boletas (account entries)
+// abiertas -- no hay un numero de saldo guardado aparte.
+export type MarketClient = {
+  id: number;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  createdAt: string;
+  deletedAt?: string | null;
+};
+
+export type MarketAccountEntryItem = {
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+};
+
+export type MarketAccountEntry = {
+  id: number;
+  clientId: number;
+  saleId: number | null;
+  total: number;
+  items: MarketAccountEntryItem[];
+  createdAt: string;
+  closedByPaymentId: number | null;
+  voided: boolean;
+};
+
+// ---- Sesion, turnos, mes y monitoreo (Logic Lab Market, 18/12/2026) ----
+
+export type MarketRole = "admin" | "operario";
+export type MarketFeature = "sell" | "stock" | "account" | "panel" | "month" | "shifts" | "monitor";
+
+export type MarketUser = {
+  userId: number;
+  username: string;
+  fullName: string | null;
+  role: MarketRole;
+  tenantId: number;
+  tenantSlug: string;
+  tenantName: string;
+  plan: string;
+  features: MarketFeature[];
+};
+
+export type MarketShift = { id: number; name: string; sortOrder: number; active: boolean };
+
+export type MarketShiftSession = {
+  id: number;
+  shiftId: number | null;
+  shiftName: string;
+  userId: number;
+  userName: string;
+  openingCash: number;
+  openedAt: string;
+  closedAt: string | null;
+  countedCash: number | null;
+  expectedCash: number | null;
+  difference: number | null;
+};
+
+export type MarketShiftDaySession = MarketShiftSession & {
+  cashSales: number;
+  cardSales: number;
+  creditSales: number;
+  accountPayments: number;
+  liveExpected: number;
+};
+
+export type MarketShiftDay = { date: string; sessions: MarketShiftDaySession[] };
+
+export type MarketMonthDay = { date: string; salesCount: number; totalAmount: number };
+
+export type MarketMonthReport = {
+  month: string;
+  days: MarketMonthDay[];
+  salesCount: number;
+  totalAmount: number;
+  profitAmount: number;
+  profitMarginRatio: number;
+};
+
+export type MarketEvent = { id: number; kind: string; summary: string; userName: string | null; createdAt: string };
+
+export type MarketLiveCart = {
+  userName: string;
+  items: { name: string; quantity: number; price: number }[];
+  updatedAt: string;
+};

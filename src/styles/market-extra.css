@@ -1,0 +1,111 @@
+/* Logic Lab Market (18/12/2026): login, apertura de turno, Mes, Monitoreo y Turnos y caja.
+   Reusa el look de Piloto/Mauro (botones, modales, tarjetas del panel). */
+
+.market-boot { padding: 48px 16px; }
+
+/* Nombre del comercio + usuario en el encabezado */
+.market-kicker__user {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #94a3b8;
+}
+
+/* Login / apertura de turno */
+.market-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.market-login__card {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 16px;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+.market-login__card h1 { margin: 0; text-align: center; font-size: 1.5rem; }
+.market-login__hint { margin: 0; text-align: center; color: #64748b; }
+.market-login__brand {
+  justify-self: center;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  background: radial-gradient(circle at 80% 0%, rgba(139, 92, 246, 0.45), transparent 70%), #0c0b16;
+}
+.market-login__brand img { width: 58px; height: auto; }
+
+.market-shift-choices { display: grid; gap: 10px; }
+.market-shift-choice {
+  min-height: 64px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.market-shift-choice.is-selected { border-color: #111; background: #111; color: #fff; }
+
+/* Mes */
+.market-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-transform: capitalize;
+  font-size: 1.2rem;
+}
+.market-month-nav .market-button { flex: none; min-height: 48px; width: 56px; }
+.market-week { display: grid; gap: 8px; }
+.market-week__day { text-transform: capitalize; font-weight: 700; }
+
+/* Monitoreo */
+.market-monitor-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: market-monitor-pulse 1.6s ease-in-out infinite;
+}
+@keyframes market-monitor-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.market-monitor-carts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.market-monitor-cart {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 2px solid #16a34a;
+}
+.market-monitor-cart header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 1.1rem; }
+.market-monitor-cart ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.market-monitor-cart li { display: flex; justify-content: space-between; gap: 10px; }
+.market-monitor-summary { font-weight: 600; }
+
+/* Turnos y caja */
+.market-cash-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.market-cash-card { padding: 16px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; }
+.market-cash-card header { display: grid; gap: 2px; margin-bottom: 10px; }
+.market-cash-card header span { color: #64748b; font-size: 0.9rem; }
+.market-cash-card dl { margin: 0; display: grid; gap: 6px; }
+.market-cash-card dl > div { display: flex; justify-content: space-between; gap: 10px; }
+.market-cash-card dt { color: #475569; }
+.market-cash-card dd { margin: 0; font-weight: 700; }
+.market-cash-card__strong { padding-top: 6px; border-top: 1px dashed #cbd5e1; font-size: 1.05rem; }
+.market-cash-card__diff.is-ok dd { color: #15803d; }
+.market-cash-card__diff.is-bad dd { color: #b91c1c; }
+
+.market-shifts-config { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; }
+.market-shifts-config__row { display: flex; gap: 10px; }
+.market-shifts-config__row input { flex: 1; min-height: 52px; padding: 0 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 1.1rem; }
+.market-shifts-config__row .market-button { flex: none; min-height: 52px; padding: 0 16px; font-size: 1rem; }
+.market-shifts-config__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.market-shifts-config__actions .market-button { min-height: 52px; font-size: 1.05rem; }

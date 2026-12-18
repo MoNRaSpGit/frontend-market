@@ -1,0 +1,28 @@
+{
+  "name": "frontend-market",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:gh": "tsc -b && vite build --mode github-pages",
+    "deploy": "npm run build:gh && gh-pages -d dist",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "qz-tray": "^2.3.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-toastify": "^11.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "gh-pages": "^6.3.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}

@@ -1,0 +1,2733 @@
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.market-shell {
+  min-height: 100vh;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 22px;
+  align-content: start;
+}
+
+.market-header {
+  display: grid;
+  gap: 4px;
+}
+
+/* Barra de navegacion del Basico (06/10/2026, pedido explicito): "una
+   pestana productos y una clientes... arriba a la derecha, como un
+   encabezado". Mismo look & feel que la barra del Pro (market-pro-nav*)
+   pero con sus propias clases: esta SI es visible siempre, sea el modo
+   que sea, asi que no conviene compartir las clases exclusivas del Pro. */
+.market-header--with-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.market-header-nav {
+  display: flex;
+  gap: 12px;
+}
+
+/* Mas notorio (06/10/2026, pedido explicito: "hacerla un poquito mas
+   notoria... un botoncito mas notorio") -- paso de texto subrayado a
+   chip con borde, mas grande y mas separado, para que se note a simple
+   vista que es clickeable y cual esta activa. */
+.market-header-nav-tab {
+  padding: 10px 20px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #334155;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.market-header-nav-tab:hover {
+  border-color: #94a3b8;
+}
+
+.market-header-nav-tab.is-active {
+  color: #ffffff;
+  background-color: #111;
+  border-color: #111;
+}
+
+.market-kicker {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+/* Menu de secciones arriba a la derecha (18/12/2026): icono de usuario +
+   rayitas, despliega la lista de pantallas. */
+.market-menu {
+  position: relative;
+}
+
+.market-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  color: #334155;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.market-menu__button:hover,
+.market-menu__button.is-open {
+  border-color: #111;
+  color: #111;
+}
+
+.market-menu__user,
+.market-menu__burger {
+  display: block;
+}
+
+.market-menu__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.market-menu__item {
+  min-height: 48px;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #334155;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.market-menu__item:hover {
+  background: #f1f5f9;
+}
+
+.market-menu__item.is-active {
+  color: #ffffff;
+  background: #111;
+}
+
+/* Es un <button> por dentro (acceso al selector de modo con 3 clics, ver
+   MarketHomePage.tsx), pero tiene que verse identico al <p> de siempre. */
+.market-kicker--button {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: default;
+  font: inherit;
+}
+
+.market-header h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 5.5vw, 2.7rem);
+}
+
+/* Pestanas de caja (22/09/2026): centradas, arriba del input de escaneo.
+   Ver RegisterTabs.tsx. */
+.market-register-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.market-register-tab {
+  position: relative;
+  min-width: 120px;
+  padding: 0.65rem 1.4rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #334155;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.market-register-tab:hover {
+  border-color: #94a3b8;
+}
+
+.market-register-tab.is-active {
+  color: #ffffff;
+  background-color: #111;
+  border-color: #111;
+}
+
+.market-register-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #dc2626;
+  vertical-align: middle;
+}
+
+/* ============================================================
+   Modo Pro -- mejora visual (24/09/2026, pedido explicito): "que se vea
+   y se sienta mas trabajado, atractivo, ordenado y profesional... el
+   Modo Basico mantiene su diseño actual". TODO lo de este bloque son
+   clases nuevas y exclusivas del Pro (prefijo market-pro-* / los
+   subcomponentes de precios): nada de esto lo usa ni lo ve el Basico, y
+   no se toco ninguna clase de las que SI comparten los dos modos
+   (market-cart-*, market-manual-btn, market-checkout, etc. siguen
+   exactamente igual).
+   ============================================================ */
+/* Cabecera clasica, chica y sin protagonismo (24/09/2026, pedido
+   explicito: "mas clasica todavia... que pierda protagonismo la
+   cabecera ya que se va a usar poco... la cabecera mas finita"). Una
+   barra fina pegada arriba, sin tarjeta ni sombra, todo alineado a la
+   izquierda en vez de repartido -- logo y pestanas juntos, como un
+   navbar clasico de toda la vida. Ver ProHeader.tsx. */
+/* Pedido explicito (14/10/2026): "Market" queda solo a la izquierda y las
+   pestanas (Productos/Precios/Panel/Clientes) se van a la derecha. */
+.market-pro-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 6px 2px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Pedido explicito (24/09/2026): "quitale el logo y la palabra Pro,
+   solo dejale Market" -- sin icono, sin insignia, solo el texto. */
+.market-pro-brand {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: default;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.market-pro-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Pedido explicito (14/10/2026): "un toque mas de UX... que se vean mas
+   como botones" -- de pestanas subrayadas a chips/pildora con fondo
+   propio, en vez de solo una linea abajo cuando estan activas. */
+.market-pro-nav-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.market-pro-nav-tab:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.market-pro-nav-tab.is-active {
+  background: #6366f1;
+  border-color: #6366f1;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.28);
+}
+
+/* "Panel de control" -- Modo Pro (24/09/2026, pedido explicito): ventas +
+   ganancia lado a lado, y Movimientos con el detalle de cada venta. */
+.market-dashboard {
+  display: grid;
+  gap: 18px;
+}
+
+.market-dashboard-date {
+  margin: 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: #94a3b8;
+}
+
+.market-dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.market-dashboard-stat {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.market-dashboard-stat__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.market-dashboard-stat__value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.market-dashboard-stat--profit .market-dashboard-stat__value {
+  color: #15803d;
+}
+
+.market-dashboard-stat__hint {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.market-dashboard-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.market-dashboard-section-title {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #334155;
+}
+
+/* "Ver todos"/"Ver menos" (24/09/2026, pedido explicito: "muy similar
+   al panel de control de el Joker"). */
+.market-dashboard-toggle-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.market-dashboard-toggle-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.market-dashboard-movements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+/* Pedido explicito (14/10/2026): "con un simple click que ya se abra, no
+   preciso apretar la flechita" -- toda la tarjeta es clickeable, no solo
+   la fila del encabezado (antes el resumen de productos colapsado no
+   reaccionaba al click). */
+.market-dashboard-movement {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.market-dashboard-movement:hover {
+  background: #f8fafc;
+}
+
+/* Pedido explicito (14/10/2026): "dale mas UX, ta muy basico" -- la
+   tarjeta se levanta un poco y se le marca el borde con el color de
+   acento mientras esta abierta, para que se note que es "la ventana que
+   esta abierta ahora", no solo otra fila mas de la lista. */
+.market-dashboard-movement.is-expanded {
+  border-color: #6366f1;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.12);
+}
+
+.market-dashboard-movement.is-expanded:hover {
+  background: #ffffff;
+}
+
+.market-dashboard-movement__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.market-dashboard-movement__chevron {
+  display: inline-flex;
+  color: #94a3b8;
+  transition: transform 0.15s ease;
+}
+
+.market-dashboard-movement__chevron.is-open {
+  transform: rotate(90deg);
+  color: #6366f1;
+}
+
+/* Numero de venta como chip, en vez de texto plano -- se distingue mas
+   rapido escaneando la lista de arriba a abajo. */
+.market-dashboard-movement__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-dashboard-movement__time {
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-dashboard-movement__total {
+  margin-left: auto;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-dashboard-movement__items {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+/* El detalle expandido, armado como un ticket: items alineados numero
+   contra numero y un renglon de Total separado por una linea solida al
+   pie (antes solo era una lista sin jerarquia -- "muy basico"). */
+.market-dashboard-receipt {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  animation: market-receipt-in 0.15s ease-out;
+}
+
+@keyframes market-receipt-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.market-dashboard-movement__detail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.market-dashboard-movement__detail li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: #334155;
+  font-size: 0.93rem;
+}
+
+.market-dashboard-movement__item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.market-dashboard-movement__qty {
+  margin-right: 5px;
+  color: #6366f1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-dashboard-movement__item-price {
+  flex-shrink: 0;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-dashboard-receipt__total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-dashboard-reprint-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #cbd5f5;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.market-dashboard-reprint-btn:hover {
+  background: #e0e7ff;
+}
+
+.market-dashboard-reprint-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* "Precios": subpestanas con icono. */
+.market-prices {
+  display: grid;
+  gap: 18px;
+}
+
+.market-prices-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.market-prices-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #334155;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.market-prices-tab:hover {
+  border-color: #94a3b8;
+}
+
+.market-prices-tab.is-active {
+  color: #ffffff;
+  background-color: #6366f1;
+  border-color: #6366f1;
+}
+
+.market-prices-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.market-prices-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.3rem;
+  color: #0f172a;
+}
+
+.market-prices-add-btn {
+  min-height: 52px;
+  padding: 0 1.4rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #6366f1;
+  border: 1px solid #6366f1;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.market-prices-add-btn:hover {
+  background: #4f46e5;
+}
+
+.market-prices-panel {
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  overflow-x: auto;
+}
+
+/* table-layout: fixed (24/09/2026, pedido explicito: "las columnas de
+   precio, agregar, editar estan desalineadas, los valores salen mas a la
+   derecha... su titulo esta centrado pero el producto sale mas a la
+   derecha") -- con layout automatico, el ancho de cada columna podia
+   terminar calculandose distinto entre el encabezado y las filas segun
+   el contenido, corriendo los botones. Con table-layout fijo y un ancho
+   explicito por columna (ver los th:nth-child de abajo), encabezado y
+   valores comparten exactamente la misma caja siempre. */
+.market-prices-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.market-prices-table th:nth-child(2) {
+  width: 100px;
+}
+
+.market-prices-table th:nth-child(3) {
+  width: 120px;
+}
+
+.market-prices-table th:nth-child(4) {
+  width: 100px;
+}
+
+.market-prices-table th {
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  border-bottom: 1px solid #eef2f6;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.market-prices-table td {
+  padding: 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f5f7fa;
+}
+
+.market-prices-table tr:last-child td {
+  border-bottom: none;
+}
+
+.market-prices-row-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.market-prices-row-price {
+  font-weight: 700;
+  font-size: 1.2rem;
+  white-space: nowrap;
+  color: #0f172a;
+}
+
+.market-prices-table__action-col {
+  width: 76px;
+  white-space: nowrap;
+}
+
+.market-prices-action-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111;
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.market-prices-action-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.market-prices-action-btn--add {
+  color: #4f46e5;
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+.market-prices-action-btn--add:hover {
+  background: rgba(99, 102, 241, 0.08);
+  border-color: #6366f1;
+}
+
+.market-prices-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #b91c1c;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.market-prices-remove-btn:hover {
+  background: #b91c1c;
+}
+
+.market-scanner-dominant {
+  padding: 20px;
+  border: 1px solid #dbe4ee;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.market-scanner-input {
+  width: 100%;
+  min-height: 80px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  padding: 0 16px;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: center;
+}
+
+.market-scanner-input::placeholder {
+  color: #495057;
+  opacity: 1;
+}
+
+.market-scanner-input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+}
+
+.market-scanner-input:disabled {
+  background: #f8fafc;
+  opacity: 0.7;
+}
+
+.market-scanner-status {
+  margin: 10px 0 0;
+  font-size: 1.05rem;
+  color: #64748b;
+  text-align: center;
+}
+
+.market-scanner-status--error {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.market-manual-btn {
+  width: fit-content;
+  min-height: 64px;
+  padding: 0.85rem 2.4rem;
+  margin: 0 auto;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fff;
+  background-color: #111;
+  border: 1px solid #111;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.market-manual-btn:hover {
+  background-color: #000;
+}
+
+/* 4 botones de acceso rapido por categoria, Modo Pro (23/09/2026): mismo
+   look que "Producto Manual" pero mas chicos, en grilla, para que quepan
+   los 4 juntos sin ocupar tanto lugar como el boton principal. */
+.market-quick-manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Mas finitos, sin protagonismo (24/09/2026, pedido explicito: "vamos a
+   hacerlos mas finitos, no tan altos... sacale protagonismo a los
+   botones") -- gris neutro en vez del acento morado bien marcado, mismo
+   idioma visual que un boton secundario comun. */
+.market-manual-btn--quick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background-color: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.market-manual-btn--quick:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.market-empty-state {
+  padding: 28px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #64748b;
+  text-align: center;
+}
+
+.market-thumb-frame {
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+  border: 1px solid #dee2e6;
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.market-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.market-thumb-placeholder {
+  background: linear-gradient(145deg, #f2f4f6, #e9ecef);
+}
+
+.market-thumb-placeholder span {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6c757d;
+}
+
+.market-product-name {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.market-price-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f5132;
+  background-color: rgba(25, 135, 84, 0.18);
+}
+
+.market-cart-panel {
+  padding: 12px;
+  border: 1px solid #dbe4ee;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  overflow-x: auto;
+}
+
+.market-cart-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.market-cart-table th {
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6c757d;
+  border-bottom: 1px solid #e9ecef;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.market-cart-table th.text-center {
+  text-align: center;
+}
+
+.market-cart-table th.text-end {
+  text-align: right;
+}
+
+.market-cart-table td {
+  padding: 14px 10px;
+  vertical-align: middle;
+}
+
+.market-cart-table tr.is-latest td {
+  background-color: rgba(107, 114, 128, 0.18);
+}
+
+.market-cart-table__product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.market-cart-table__strong {
+  font-weight: 700;
+  font-size: 1.4rem;
+  white-space: nowrap;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-end {
+  text-align: right;
+}
+
+.market-edit-btn {
+  min-height: 52px;
+  padding: 0 20px;
+  border: 2px solid #ced4da;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.market-edit-btn:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+}
+
+/* Columna de "Quitar": ~8% del ancho de la fila, con un minimo para que en
+   pantallas angostas siga siendo una zona grande y facil de tocar. */
+.market-cart-table__remove-col {
+  width: 8%;
+  min-width: 76px;
+  text-align: center;
+}
+
+/* Pedido explicito (20/09/2026, pensado para personas mayores): en vez de
+   una crucecita chica, una zona roja grande y clara al final de cada fila. */
+.market-cart-row__remove {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  border: 2px solid #b91c1c;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.market-cart-row__remove:hover {
+  background: #b91c1c;
+}
+
+.market-cart-row__remove:focus-visible {
+  outline: 4px solid rgba(220, 38, 38, 0.35);
+  outline-offset: 2px;
+}
+
+.market-modal-field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 1.1rem;
+}
+
+.market-modal-field span {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.market-modal-field input,
+.market-modal-field select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 60px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  padding: 0 14px;
+  font-size: 1.3rem;
+  background: #fff;
+}
+
+/* Selector de modo (23/09/2026): ver MarketModeModal.tsx. */
+.market-mode-options {
+  display: grid;
+  gap: 12px;
+}
+
+.market-mode-option {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.market-mode-option:hover {
+  border-color: #94a3b8;
+}
+
+.market-mode-option strong {
+  font-size: 1.15rem;
+}
+
+.market-mode-option span {
+  color: #64748b;
+}
+
+.market-mode-option.is-active {
+  border-color: #111;
+  background: rgba(17, 17, 17, 0.04);
+}
+
+.market-modal-field input:focus,
+.market-modal-field select:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+}
+
+.market-checkout {
+  padding: 20px 22px;
+  border: 1px solid #dbe4ee;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.market-checkout__total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.market-checkout__total-row span {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #212529;
+}
+
+.market-checkout__total-row strong {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #111;
+}
+
+.market-charge-btn {
+  width: 100%;
+  min-height: 76px;
+  padding: 0.85rem 2rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+  background-color: #111;
+  border: 1px solid #111;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.market-charge-btn:hover {
+  background-color: #000;
+}
+
+.market-checkout__buttons-row {
+  display: flex;
+  gap: 10px;
+}
+
+.market-checkout__buttons-row .market-charge-btn {
+  flex: 2;
+}
+
+.market-fiar-btn {
+  flex: 1;
+  min-height: 76px;
+  padding: 0.85rem 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111;
+  background-color: #fff;
+  border: 2px solid #111;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.market-fiar-btn:hover {
+  background-color: #f1f1f1;
+}
+
+/* Clientes / cuenta corriente (06/10/2026, re-trabajado: "esto no es
+   para celular, usa toda la pantalla... dale un poco mas de trabajo a
+   las deudas, un color... muy similar a lo de Joker"). Pantalla de PC:
+   se usa .market-shell--wide (ver MarketHomePage.tsx) para que el shell
+   no quede limitado a los 1080px pensados para el escaner en celular. */
+.market-shell--wide {
+  width: min(1680px, 98vw);
+}
+
+.market-clientes {
+  padding: 4px 0 20px;
+}
+
+/* 3 columnas lado a lado (pedido explicito: "como habiamos hecho en el
+   Joker"). Se apilan solo en pantallas chicas -- esta pantalla es de PC,
+   asi que el breakpoint es bajo (700px) nomas por las dudas. */
+.market-clientes-columns {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr;
+}
+
+/* Tablet (18/12/2026): las 3 columnas pedian ~1110 px como minimo y en una
+   tablet se salian de la pantalla (se cortaba lo de la derecha). Entre 700 y
+   1180 px: nuevo cliente y lista apilados a la izquierda, detalle a la
+   derecha. Las 3 columnas quedan solo para pantallas anchas. */
+@media (min-width: 700px) {
+  .market-clientes-columns {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    grid-template-areas:
+      "form detail"
+      "list detail";
+    align-items: start;
+  }
+
+  .market-clientes-col--form {
+    grid-area: form;
+  }
+
+  .market-clientes-col--list {
+    grid-area: list;
+  }
+
+  .market-clientes-col--detail {
+    grid-area: detail;
+  }
+}
+
+@media (min-width: 1180px) {
+  .market-clientes-columns {
+    grid-template-columns: minmax(300px, 340px) minmax(340px, 420px) minmax(420px, 1fr);
+    grid-template-areas: "form list detail";
+  }
+}
+
+.market-clientes-col {
+  min-width: 0;
+  border: 1px solid #dbe4ee;
+  border-radius: 16px;
+  background: #fff;
+  padding: 24px;
+}
+
+.market-clientes-col-title {
+  margin: 0 0 16px;
+  font-size: 1.3rem;
+}
+
+.market-clientes-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Los campos venian de .market-modal-field, pensados para un modal chico
+   -- sin un ancho explicito el input podia quedar mas angosto o mas
+   ancho que la tarjeta segun el navegador ("el input sale de la caja de
+   nuevo cliente"). Width 100% + min-width:0 lo deja siempre del ancho
+   exacto de la columna. */
+.market-clientes-form .market-modal-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.market-clientes-form .market-modal-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.market-clientes-detail-header h3 {
+  margin: 0 0 2px;
+  font-size: 1.4rem;
+}
+
+.market-clientes-back {
+  border: none;
+  background: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #111;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.market-clientes-search {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid #dbe4ee;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  margin-bottom: 16px;
+}
+
+.market-clientes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.market-clientes-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid #dbe4ee;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.market-clientes-row__name {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* "Dale un poco mas de trabajo a las deudas, un color" -- pastilla roja
+   suave cuando debe (mismo espiritu que el .joker-cc-hero__debt de
+   Joker, pero como badge en la lista en vez de solo texto). Sin deuda,
+   pastilla verde discreta -- asi se nota a simple vista quien debe sin
+   tener que leer el numero. */
+.market-clientes-row__debt {
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: #166534;
+  background: #dcfce7;
+}
+
+.market-clientes-row__debt--owes {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.market-clientes-row.is-active {
+  border-color: #111;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.market-clientes-detail-header h2 {
+  margin: 0 0 2px;
+}
+
+.market-clientes-meta {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+/* Hero del saldo (visualmente parecido al de Joker: tarjeta oscura con
+   el numero grande en rojo cuando hay deuda). */
+.market-clientes-saldo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f4f6f8;
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin: 18px 0;
+}
+
+.market-clientes-saldo span {
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.market-clientes-saldo strong {
+  font-size: 1.8rem;
+}
+
+.market-clientes-saldo--owes {
+  background: linear-gradient(135deg, #1a1a1a 0%, #3a0d10 100%);
+}
+
+.market-clientes-saldo--owes span {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.market-clientes-saldo--owes strong {
+  color: #ff9c9c;
+}
+
+.market-clientes-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.market-clientes-actions .market-button {
+  flex: none;
+  min-width: 170px;
+}
+
+.market-clientes-confirm-text {
+  font-weight: 600;
+}
+
+.market-clientes-section-title {
+  margin: 20px 0 12px;
+  font-size: 1.1rem;
+}
+
+.market-clientes-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.market-clientes-entry {
+  border: 1px solid #dbe4ee;
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #fff;
+}
+
+.market-clientes-entry__header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 1.05rem;
+}
+
+.market-clientes-entry__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.market-clientes-danger-zone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.market-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1050;
+}
+
+.market-modal-card {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 14px;
+  background: #fff;
+  padding: 1.4rem 1.4rem 1.7rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.market-modal-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+
+.market-modal-card__header h2 {
+  margin: 0;
+  font-size: 1.55rem;
+}
+
+.market-modal-close {
+  min-height: 52px;
+  padding: 0 18px;
+  font-size: 1.05rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.market-modal-close--x {
+  width: 52px;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.market-modal-card__total-label {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #6c757d;
+}
+
+.market-modal-card__total {
+  margin: 0 0 1.1rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.market-modal-card__label {
+  margin: 0 0 0.7rem;
+  font-size: 1.1rem;
+  color: #6c757d;
+}
+
+.market-modal-card__actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.market-button {
+  flex: 1;
+  min-height: 64px;
+  border-radius: 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Pista de la tecla Enter debajo de los botones de cada modal (pedido
+   explicito 20/09/2026: Enter = accion principal en todos lados). */
+.market-enter-hint {
+  margin: 0.9rem 0 0;
+  text-align: center;
+  font-size: 1.05rem;
+  color: #64748b;
+}
+
+/* Modal de cobro simplificado -- pedido explicito (16/09/2026): "saca
+   lo de tarjeta efectivo y demas, que apriete cobrar salga el modal
+   mas grande para confirmar con el precio". Sin selector de medio de
+   pago: solo el total, bien grande, y confirmar. */
+.market-modal-card--checkout {
+  max-width: 480px;
+  padding: 2.4rem 1.8rem 1.8rem;
+  text-align: center;
+}
+
+.market-modal-card__total--big {
+  margin: 0 0 1.8rem;
+  font-size: 3.8rem;
+}
+
+.market-modal-card__actions--big {
+  flex-direction: column-reverse;
+  gap: 0.7rem;
+}
+
+.market-button--big {
+  min-height: 80px;
+  font-size: 1.45rem;
+}
+
+.market-button--ghost {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+}
+
+.market-button--primary {
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+}
+
+/* Cancelar: rojo, grande y claro (pedido explicito 20/09/2026). Confirmar /
+   Guardar / Agregar siguen siendo la accion principal (negro). */
+.market-button--danger {
+  border: 2px solid #b91c1c;
+  background: #dc2626;
+  color: #fff;
+}
+
+.market-button--danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.market-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .market-cart-table__strong {
+    font-size: 1.05rem;
+  }
+}
+
+/* Selector de impresora (Basico, 24/09/2026): boton chico y discreto. */
+.market-printer-btn {
+  justify-self: end;
+  align-self: flex-start;
+  margin-left: auto;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Selector de cantidad "- 20 +" del carrito (25/09/2026): botones grandes. */
+.market-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.market-qty-btn {
+  width: 56px;
+  height: 56px;
+  border: 2px solid #ced4da;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.market-qty-btn:hover {
+  background: #f1f3f5;
+  border-color: #adb5bd;
+}
+
+.market-qty-btn:active {
+  background: #e9ecef;
+}
+
+.market-qty-value {
+  min-width: 2ch;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .market-qty-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.6rem;
+  }
+  .market-qty-stepper {
+    gap: 6px;
+  }
+}
+
+/* Pestana "Tickets" (Modo Pro, 24/10/2026): reusa la tabla de Precios;
+   la columna del codigo va en letra monoespaciada para leerla facil. */
+.market-tickets-code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Columnas propias de la tabla de Tickets (la de Precios tiene otro
+   orden de columnas). */
+.market-tickets-table th:nth-child(1) {
+  width: 130px;
+}
+
+.market-tickets-table th:nth-child(2) {
+  width: auto;
+}
+
+.market-tickets-table th:nth-child(3) {
+  width: 110px;
+}
+
+.market-tickets-table th:nth-child(4),
+.market-tickets-table th:nth-child(5) {
+  width: 120px;
+}
+
+.market-tickets-table th.text-center {
+  text-align: center;
+}
+
+.market-tickets-table th.text-end {
+  text-align: right;
+}
+
+/* ---------- Venta del fondo (30/10/2026, pedido explicito) ----------
+   Pestaña "Tablet": pensada para una persona mayor -- letra grande, lista
+   simple, un boton grande. En el mostrador: cartel flotante abajo. */
+.market-tablet {
+  display: grid;
+  gap: 16px;
+}
+
+.market-tablet__title strong {
+  display: block;
+  font-size: 1.8rem;
+}
+
+.market-tablet__title span {
+  font-size: 1.05rem;
+  color: #64748b;
+}
+
+.market-tablet__notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.market-tablet__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.market-tablet__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  font-size: 1.3rem;
+}
+
+.market-tablet__qty {
+  font-weight: 800;
+  color: #7c3aed;
+  min-width: 44px;
+}
+
+.market-tablet__name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.market-tablet__price {
+  font-weight: 800;
+}
+
+.market-tablet__minus {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 1.6rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.market-tablet__empty {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 1.2rem;
+}
+
+.market-tablet__footer {
+  display: grid;
+  gap: 12px;
+}
+
+.market-tablet__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1.3rem;
+  color: #475569;
+}
+
+.market-tablet__total strong {
+  font-size: 2.2rem;
+  color: #0f172a;
+}
+
+.market-tablet__send {
+  min-height: 76px;
+  border: none;
+  border-radius: 18px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.market-tablet__send:disabled {
+  background: #cbd5e1;
+  cursor: default;
+}
+
+.market-tablet__send.is-sent {
+  background: #0ea5e9;
+}
+
+.market-tablet__clear {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 2px solid #fecaca;
+  background: #fff5f5;
+  color: #b91c1c;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Pedidos del fondo apilados en orden (Pedido 1 arriba). */
+.market-fondo-stack {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 4px 12px 4px 0;
+}
+
+.market-fondo-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+}
+
+.market-fondo-pill b {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #22c55e;
+  font-size: 0.85rem;
+}
+
+/* Lo que la tablet esta pasando sin enviar: gris, solo para mirar. */
+.market-fondo-pill.is-draft {
+  background: #64748b;
+  box-shadow: none;
+  opacity: 0.92;
+}
+
+.market-fondo-pill.is-sent {
+  background: #15803d;
+  animation: market-fondo-pulse 1.2s ease-in-out infinite;
+}
+
+/* "Tomar y seguir recibiendo" (03/11/2026): chip informativo, no es un
+   boton -- mientras el borrador esta reclamado no hay nada para tomar,
+   los productos nuevos se suman solos. */
+.market-fondo-pill--live {
+  background: #7f1d1d;
+  cursor: default;
+}
+
+@keyframes market-fondo-pulse {
+  0%, 100% { box-shadow: 0 12px 28px rgba(21, 128, 61, 0.35), 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  50% { box-shadow: 0 12px 28px rgba(21, 128, 61, 0.35), 0 0 0 10px rgba(34, 197, 94, 0); }
+}
+
+.market-fondo-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.market-fondo-list li {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 1.1rem;
+}
+
+.market-fondo-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.market-fondo-total strong {
+  font-size: 1.8rem;
+}
+
+/* Producto manual en la tablet del fondo: boton grande, facil de tocar. */
+.market-tablet__manual {
+  min-height: 96px;
+  border-radius: 16px;
+  border: none;
+  background: #000000;
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Venta a credito para personas mayores (27/11/2026): letra grande, buen
+   contraste, botones altos y el cliente elegido imposible de confundir. */
+.market-fiar-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+  max-height: calc(100vh - 2rem);
+  padding: 1.8rem;
+}
+
+.market-fiar-modal__header {
+  text-align: center;
+}
+
+.market-fiar-modal__header h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.market-fiar-modal__total {
+  margin: 4px 0 0;
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.market-fiar-modal__label {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.market-fiar-modal__search {
+  width: 100%;
+  min-height: 68px;
+  padding: 0 18px;
+  font-size: 1.5rem;
+  color: #0f172a;
+  border: 3px solid #475569;
+  border-radius: 12px;
+}
+
+.market-fiar-modal__search:focus {
+  border-color: #1d4ed8;
+  outline: 4px solid #bfdbfe;
+}
+
+.market-fiar-modal__list {
+  flex: 1 1 auto;
+  min-height: 160px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.market-fiar-modal__client {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  text-align: left;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #0f172a;
+  background: #fff;
+  border: 3px solid #cbd5e1;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.market-fiar-modal__client:hover:not(:disabled) {
+  border-color: #475569;
+  background: #f1f5f9;
+}
+
+.market-fiar-modal__client.is-selected,
+.market-fiar-modal__client.is-selected:hover:not(:disabled) {
+  color: #fff;
+  background: #15803d;
+  border-color: #14532d;
+}
+
+.market-fiar-modal__check {
+  flex: 0 0 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #64748b;
+  border-radius: 999px;
+  background: #fff;
+  color: #15803d;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.market-fiar-modal__client.is-selected .market-fiar-modal__check {
+  border-color: #fff;
+}
+
+.market-fiar-modal__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.market-fiar-modal__empty {
+  margin: 0;
+  padding: 18px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #991b1b;
+  background: #fef2f2;
+  border-radius: 12px;
+}
+
+.market-fiar-modal__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.market-fiar-modal__actions .market-button {
+  min-height: 84px;
+  padding: 8px 14px;
+  font-size: 1.5rem;
+}
+
+.market-fiar-modal__confirm {
+  flex: 2;
+  border: 2px solid #14532d;
+  background: #15803d;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.market-fiar-modal__confirm:disabled {
+  border-color: #cbd5e1;
+  background: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .market-fiar-modal {
+    padding: 1rem;
+  }
+
+  .market-fiar-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .market-fiar-modal__actions .market-button {
+    flex: none;
+    min-height: 68px;
+  }
+}
+
+/* Cuenta corriente (27/11/2026): pagos, ventana de cobro e historial. */
+.market-clientes-actions {
+  flex-wrap: wrap;
+}
+
+.market-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.market-fiar-modal__confirm:disabled {
+  opacity: 1;
+}
+
+.market-clientes-entry--payment {
+  border: 2px solid #15803d;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.market-pay-modal__client {
+  margin: 8px 0 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.market-pay-modal__owes {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #991b1b;
+}
+
+.market-pay-modal__input {
+  text-align: center;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.market-pay-modal__summary {
+  padding: 14px;
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #14532d;
+  background: #f0fdf4;
+  border-radius: 12px;
+}
+
+.market-pay-modal__summary p {
+  margin: 4px 0;
+}
+
+.market-history__clients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.market-history__client {
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 700;
+  color: #0f172a;
+  background: #fff;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.market-history__client.is-active {
+  color: #fff;
+  background: #111;
+  border-color: #111;
+}
+
+.market-history__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.market-history__row {
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #dbe4ee;
+  border-left: 6px solid #b91c1c;
+  border-radius: 10px;
+}
+
+.market-history__row--pago {
+  border-left-color: #15803d;
+}
+
+.market-history__row.is-voided {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.market-history__line,
+.market-history__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.market-history__line {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.market-history__meta,
+.market-history__detail {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.market-history__detail {
+  margin: 6px 0 0;
+}
+
+.market-history__closed {
+  margin: 8px 0 0;
+  font-weight: 800;
+  color: #15803d;
+}
+
+/* Ventana de credito de siempre, mas grande y clara (27/11/2026). */
+.market-credit-modal {
+  max-width: 760px;
+  padding: 2rem 2.2rem 2.2rem;
+}
+
+.market-credit-modal .market-modal-card__header h2 {
+  font-size: 2.1rem;
+}
+
+.market-credit-modal .market-modal-close {
+  min-height: 60px;
+  padding: 0 26px;
+  font-size: 1.3rem;
+  border-width: 2px;
+}
+
+.market-credit-modal__total-box {
+  margin-bottom: 1.4rem;
+  padding: 14px;
+  text-align: center;
+  background: #f1f5f9;
+  border-radius: 14px;
+}
+
+.market-credit-modal__total-box .market-modal-card__total-label {
+  font-size: 1.5rem;
+  color: #334155;
+}
+
+.market-credit-modal__total-box .market-modal-card__total {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1.15;
+}
+
+.market-credit-modal .market-modal-field span {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.market-credit-modal .market-modal-field select {
+  width: 100%;
+  min-height: 84px;
+  padding: 0 18px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  border: 3px solid #475569;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.market-credit-modal .market-modal-field select:focus {
+  border-color: #1d4ed8;
+  outline: 4px solid #bfdbfe;
+}
+
+.market-credit-modal .market-modal-field.is-selected select {
+  border-color: #15803d;
+  background-color: #f0fdf4;
+}
+
+.market-credit-modal .market-modal-card__actions {
+  margin-top: 1.4rem;
+}
+
+.market-credit-modal .market-button {
+  min-height: 92px;
+  padding: 8px 14px;
+  font-size: 1.7rem;
+}
+
+.market-credit-modal__confirm {
+  flex: 1.6;
+  border: 2px solid #14532d;
+  background: #15803d;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.market-credit-modal__confirm:disabled {
+  opacity: 1;
+  border-color: #cbd5e1;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+@media (max-width: 640px) {
+  .market-credit-modal {
+    padding: 1.2rem;
+  }
+
+  .market-credit-modal__total-box .market-modal-card__total {
+    font-size: 3rem;
+  }
+
+  .market-credit-modal .market-button {
+    min-height: 72px;
+    font-size: 1.35rem;
+  }
+}
+/* Cuenta corriente: cada producto con su precio a la derecha (04/12/2026). */
+.market-clientes-entry__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.market-clientes-entry__item span:last-child {
+  font-weight: 700;
+  color: #374151;
+  white-space: nowrap;
+}
+
+/* Boleta: raya y total al final (04/12/2026). */
+.market-clientes-entry__total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px solid #334155;
+  font-size: 1.1rem;
+  color: #0f172a;
+}
+
+/* Credito con buscador (04/12/2026): barra de la lista gruesa y con
+   flechas grandes, para que se vea bien (pedido del usuario). */
+.market-fiar-modal__list::-webkit-scrollbar {
+  width: 26px;
+}
+
+.market-fiar-modal__list::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 13px;
+}
+
+.market-fiar-modal__list::-webkit-scrollbar-thumb {
+  background: #475569;
+  border: 4px solid #e2e8f0;
+  border-radius: 13px;
+  min-height: 60px;
+}
+
+.market-fiar-modal__list::-webkit-scrollbar-button:single-button {
+  display: block;
+  height: 30px;
+  background-color: #cbd5e1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px;
+  border-radius: 8px;
+}
+
+.market-fiar-modal__list::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3l6 9H2z' fill='%230f172a'/%3E%3C/svg%3E");
+}
+
+.market-fiar-modal__list::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13L2 4h12z' fill='%230f172a'/%3E%3C/svg%3E");
+}
+
+/* Frutas y verduras (08/12/2026): fruta a la izquierda, verdura a la derecha,
+   botones grandes. */
+.market-frutas {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.market-frutas__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.market-frutas__title {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+  color: #334155;
+}
+
+.market-frutas__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.market-frutas__btn {
+  min-height: 84px;
+  padding: 14px 18px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+
+.market-frutas__btn--fruta {
+  background: #fff1e0;
+  border-color: #f3b66b;
+  color: #8a4b08;
+}
+
+.market-frutas__btn--verdura {
+  background: #e4f5e8;
+  border-color: #8fd3a0;
+  color: #1c5a2e;
+}
+
+.market-frutas__btn:hover {
+  filter: brightness(0.96);
+}
+
+.market-frutas__btn:active {
+  transform: scale(0.98);
+}
+
+.market-frutas__cart {
+  position: sticky;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border: 2px solid #334155;
+  border-radius: 16px;
+  background: #ffffff;
+  font-size: 1.15rem;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+}
+
+/* Elegir equipo: Mostrador o Tablet (08/12/2026). */
+.market-device {
+  text-align: center;
+  padding-top: 48px;
+}
+
+.market-device__title {
+  margin: 0;
+  font-size: 2.4rem;
+}
+
+.market-device__subtitle {
+  margin: 8px 0 28px;
+  font-size: 1.25rem;
+  color: #475569;
+}
+
+.market-device__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.market-device__option {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-height: 190px;
+  padding: 24px 18px;
+  border: 3px solid #334155;
+  border-radius: 24px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.market-device__option strong {
+  font-size: 2rem;
+}
+
+.market-device__option span {
+  font-size: 1.05rem;
+  color: #475569;
+}
+
+.market-device__option--tablet {
+  background: #eef6ff;
+  border-color: #2563eb;
+}
+
+.market-device__option:hover {
+  filter: brightness(0.97);
+}
+
+.market-device__hint {
+  margin: 26px 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 560px) {
+  .market-device__options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Porcentajes (tablet, 08/12/2026): valor, resultado y porcentaje editable. */
+.market-porcentajes {
+  display: grid;
+  gap: 20px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding-top: 8px;
+}
+
+.market-porcentajes__field {
+  display: grid;
+  gap: 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.market-porcentajes__input {
+  width: 100%;
+  min-height: 78px;
+  padding: 0 18px;
+  border: 3px solid #cbd5e1;
+  border-radius: 18px;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.market-porcentajes__input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.market-porcentajes__result {
+  display: grid;
+  gap: 4px;
+  padding: 22px 18px;
+  border-radius: 22px;
+  background: #0f172a;
+  color: #ffffff;
+  text-align: center;
+}
+
+.market-porcentajes__result span {
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+
+.market-porcentajes__result strong {
+  font-size: 3.4rem;
+  line-height: 1.1;
+}
+
+.market-porcentajes__result small {
+  font-size: 1.05rem;
+  opacity: 0.8;
+}
+
+.market-porcentajes__percent-box {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.market-porcentajes__percent-box b {
+  font-size: 2.2rem;
+  color: #334155;
+}
+
+
+/* Porcentajes: "Dividir entre" (10/12/2026). */
+.market-porcentajes__divide {
+  display: grid;
+  gap: 10px;
+}
+
+.market-porcentajes__chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.market-porcentajes__chip {
+  min-height: 56px;
+  border: 3px solid #cbd5e1;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 1.35rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.market-porcentajes__chip.is-active {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.market-porcentajes__result--unit {
+  background: #1d4ed8;
+}
+
+/* Frutas y verduras: lista de precios en la tablet (10/12/2026). */
+.market-frutas__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.market-frutas__price {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.market-frutas__edit {
+  min-width: 92px;
+  padding: 0 14px;
+  border: 2px solid #94a3b8;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.market-frutas__edit:active {
+  transform: scale(0.97);
+}
+
+/* Lista de precios de la tablet (10/12/2026): solo mirar, sin sumar. */
+.market-frutas__btn--static {
+  cursor: default;
+}
+
+.market-frutas__btn--static:active {
+  transform: none;
+}
+
+.market-frutas__btn--otro {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #312e81;
+}
+
+.market-frutas__category {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.market-frutas__search {
+  display: grid;
+  gap: 12px;
+}
+
+.market-frutas__search .market-frutas__title {
+  margin: 0;
+}
+
+.market-frutas__empty {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #64748b;
+}
+
+/* Tablet: resumen antes de Enviar (10/12/2026). */
+.market-send-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1.1rem;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.market-send-summary strong {
+  font-size: 1.8rem;
+  color: #0f172a;
+}
+
+/* Boton Salir del Mostrador/Tablet (15/12/2026). */
+.market-exit-btn {
+  margin-left: 12px;
+  color: #ff6b6b;
+  border-color: rgba(255, 107, 107, 0.5);
+}
+
+/* Pestaña Stock (17/12/2026) */
+.market-stock { display: grid; gap: 12px; }
+.market-stock__search { width: 100%; box-sizing: border-box; min-height: 56px; border-radius: 10px; border: 2px solid #cbd5e1; padding: 0 14px; font-size: 1.2rem; background: #fff; }
+.market-stock__hint { margin: 0; color: #64748b; font-size: 0.95rem; }
+.market-stock__empty { margin: 16px 0; text-align: center; color: #64748b; }
+.market-stock__list { display: grid; gap: 10px; }
+.market-stock__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #dbe4ee; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); transition: background 0.4s, border-color 0.4s; }
+.market-stock__row.is-dropped { background: #fef3c7; border-color: #f59e0b; }
+.market-stock__info { display: grid; gap: 2px; min-width: 0; }
+.market-stock__info b { font-size: 1.1rem; overflow-wrap: anywhere; }
+.market-stock__info span { color: #64748b; }
+.market-stock__qty { display: grid; justify-items: center; min-width: 84px; padding: 8px 14px; border-radius: 12px; border: 2px solid #111; background: #fff; font-size: 1.8rem; font-weight: 800; cursor: pointer; }
+.market-stock__qty small { font-size: 0.7rem; font-weight: 600; color: #64748b; }
+.market-stock__qty.is-zero { border-color: #dc2626; color: #dc2626; }
+.market-stock__edit { display: flex; align-items: center; gap: 8px; }
+.market-stock__edit input { width: 90px; min-height: 52px; border-radius: 10px; border: 2px solid #111; padding: 0 10px; font-size: 1.4rem; text-align: center; box-sizing: border-box; }
