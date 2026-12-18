@@ -136,7 +136,7 @@ export function AppUpdateNotice() {
   return (
     <aside className="update-banner" role="status" aria-live="polite">
       <strong>{needsRelogin ? "Actualización importante: se vuelve a entrar" : "Hay una nueva actualización"}</strong>
-      <button type="button" className="pl-button pl-button--primary" onClick={handleUpdate}>
+      <button type="button" className="update-banner__button" onClick={handleUpdate}>
         Actualizar
       </button>
     </aside>

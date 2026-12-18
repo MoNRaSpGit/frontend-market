@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import { getSalesSummary } from "../market.api";
 import { formatAccountAmount } from "../market.account";
 import type { MarketSalesSummary, MarketSaleMovement } from "../market.types";
+import { PayIcon } from "../components/PayIcon";
 import { printSaleTicketByQz } from "../services/market.qzPrint";
 
 // "Panel de control" -- Modo Pro (24/09/2026, pedido explicito): "las
@@ -151,6 +152,76 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
           </div>
         )}
       </div>
+
+      {summary.byMethod ? (
+        <>
+          <div className="market-dashboard-section-header">
+            <h2 className="market-dashboard-section-title">Cómo se cobró</h2>
+          </div>
+          <div className="market-dash-pay">
+            <div className="market-dash-pay__tile market-dash-pay__tile--cash">
+              <PayIcon method="efectivo" size={30} />
+              <span className="market-dash-pay__label">Efectivo</span>
+              <strong className="market-dash-pay__amount">{formatCurrency(summary.byMethod.efectivo.amount)}</strong>
+              <span className="market-dash-pay__count">{summary.byMethod.efectivo.count} venta(s)</span>
+            </div>
+            <div className="market-dash-pay__tile market-dash-pay__tile--pos">
+              <PayIcon method="tarjeta" size={30} />
+              <span className="market-dash-pay__label">POS</span>
+              <strong className="market-dash-pay__amount">{formatCurrency(summary.byMethod.tarjeta.amount)}</strong>
+              <span className="market-dash-pay__count">{summary.byMethod.tarjeta.count} venta(s)</span>
+            </div>
+            <div className="market-dash-pay__tile market-dash-pay__tile--account">
+              <PayIcon method="credito" size={30} />
+              <span className="market-dash-pay__label">Cuenta corriente</span>
+              <strong className="market-dash-pay__amount">{formatCurrency(summary.byMethod.credito.amount)}</strong>
+              <span className="market-dash-pay__count">{summary.byMethod.credito.count} venta(s)</span>
+            </div>
+          </div>
+        </>
+      ) : null}
+
+      {summary.cashBoxes?.length ? (
+        <>
+          <div className="market-dashboard-section-header">
+            <h2 className="market-dashboard-section-title">Caja</h2>
+          </div>
+          <div className="market-dash-boxes">
+            {summary.cashBoxes.map((box) => (
+              <section key={box.sessionId} className="market-dash-box">
+                <header className="market-dash-box__head">
+                  <div>
+                    <strong>{box.shiftName}</strong>
+                    <span>{box.userName}</span>
+                  </div>
+                  <span className={box.isOpen ? "market-dash-box__state is-open" : "market-dash-box__state"}>{box.isOpen ? "Abierta" : "Cerrada"}</span>
+                </header>
+                <dl className="market-dash-box__rows">
+                  <div>
+                    <dt>Caja inicial</dt>
+                    <dd>{formatCurrency(box.openingCash)}</dd>
+                  </div>
+                  <div>
+                    <dt>+ Ventas en efectivo</dt>
+                    <dd>{formatCurrency(box.cashSales)}</dd>
+                  </div>
+                  {box.accountPayments > 0 ? (
+                    <div>
+                      <dt>+ Cobros de cuentas</dt>
+                      <dd>{formatCurrency(box.accountPayments)}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+                <div className="market-dash-box__expected">
+                  <span>Debería haber en caja</span>
+                  <strong>{formatCurrency(box.expectedCash)}</strong>
+                </div>
+                <p className="market-dash-box__aside">POS y cuenta corriente no entran en la caja: {formatCurrency(box.cardSales)} y {formatCurrency(box.creditSales)}.</p>
+              </section>
+            ))}
+          </div>
+        </>
+      ) : null}
 
       {!hideAccountPayments && summary.accountPayments?.length ? (
         <>

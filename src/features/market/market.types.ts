@@ -69,6 +69,23 @@ export type MarketAccountHistory = {
   payments: MarketAccountPayment[];
 };
 
+export type MarketCashBox = {
+  sessionId: number;
+  shiftName: string;
+  userName: string;
+  isOpen: boolean;
+  openedAt: string;
+  closedAt: string | null;
+  openingCash: number;
+  cashSales: number;
+  cardSales: number;
+  creditSales: number;
+  accountPayments: number;
+  expectedCash: number;
+};
+
+export type MarketPaymentTotals = Record<MarketPaymentMethod, { amount: number; count: number }>;
+
 export type MarketSalesSummary = {
   date: string;
   salesCount: number;
@@ -80,6 +97,8 @@ export type MarketSalesSummary = {
   // Cobros de cuentas del dia (no suman a las ventas).
   accountPayments?: { id: number; clientName: string; amount: number; createdAt: string }[];
   accountPaymentsAmount?: number;
+  byMethod?: MarketPaymentTotals;
+  cashBoxes?: MarketCashBox[];
 };
 
 // Clientes / cuenta corriente (06/10/2026): venta a credito ligada a un

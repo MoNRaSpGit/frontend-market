@@ -166,7 +166,8 @@
   transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
 }
 .market-pay-tile { flex-direction: column; min-height: 132px; font-size: 1.35rem; }
-.market-pay-tile--cash { background: linear-gradient(160deg, #16a34a, #15803d); color: #fff; box-shadow: 0 8px 20px rgba(21, 128, 61, 0.28); }
+.market-pay-tile--cash { background: linear-gradient(160deg, #16a34a, #15803d); color: #fff; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0f172a, 0 8px 20px rgba(21, 128, 61, 0.28); }
+.market-pay-tile__default { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; margin-top: -4px; }
 .market-pay-tile--pos { background: linear-gradient(160deg, #2563eb, #1d4ed8); color: #fff; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28); }
 .market-pay-wide { width: 100%; min-height: 64px; margin-top: 12px; background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; font-size: 1.15rem; }
 .market-pay-wide svg { width: 28px; height: 28px; }
@@ -180,3 +181,52 @@
 .market-pay-wide:disabled { opacity: 0.6; cursor: default; }
 .market-pay-cancel { margin-top: 14px; background: none; border: 0; color: #64748b; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 8px 16px; }
 @media (max-width: 420px) { .market-pay-tile { min-height: 112px; font-size: 1.15rem; } }
+
+/* Panel de control: como se cobro (mismas fichas que el modal de pago) y caja del turno. */
+.market-dash-pay { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.market-dash-pay__tile { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 18px; color: #fff; }
+.market-dash-pay__tile--cash { background: linear-gradient(160deg, #16a34a, #15803d); box-shadow: 0 8px 20px rgba(21, 128, 61, 0.22); }
+.market-dash-pay__tile--pos { background: linear-gradient(160deg, #2563eb, #1d4ed8); box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22); }
+.market-dash-pay__tile--account { grid-column: 1 / -1; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 14px; background: #f1f5f9; color: #0f172a; border: 2px solid #cbd5e1; }
+.market-dash-pay__tile svg { margin-bottom: 4px; }
+.market-dash-pay__tile--account svg { margin: 0; width: 28px; height: 28px; }
+.market-dash-pay__label { font-weight: 700; font-size: 1rem; opacity: 0.92; }
+.market-dash-pay__amount { font-size: 1.7rem; line-height: 1.1; }
+.market-dash-pay__tile--account .market-dash-pay__amount { margin-left: auto; }
+.market-dash-pay__count { font-size: 0.85rem; opacity: 0.8; }
+.market-dash-pay__tile--account .market-dash-pay__count { flex-basis: 100%; }
+.market-dash-boxes { display: grid; gap: 12px; }
+.market-dash-box { border: 2px solid #e2e8f0; border-radius: 18px; padding: 16px; background: #fff; }
+.market-dash-box__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.market-dash-box__head div { display: flex; flex-direction: column; }
+.market-dash-box__head span { color: #64748b; font-size: 0.9rem; }
+.market-dash-box__state { padding: 4px 12px; border-radius: 999px; background: #e2e8f0; color: #475569 !important; font-weight: 700; font-size: 0.8rem !important; }
+.market-dash-box__state.is-open { background: #dcfce7; color: #15803d !important; }
+.market-dash-box__rows { margin: 0; display: grid; gap: 6px; }
+.market-dash-box__rows div { display: flex; justify-content: space-between; gap: 10px; }
+.market-dash-box__rows dt { color: #475569; }
+.market-dash-box__rows dd { margin: 0; font-weight: 700; }
+.market-dash-box__expected { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #0f172a; color: #fff; }
+.market-dash-box__expected strong { font-size: 1.6rem; }
+.market-dash-box__aside { margin: 10px 0 0; color: #64748b; font-size: 0.82rem; }
+
+/* Cartel "Hay una nueva actualizacion" (faltaban estos estilos: el cartel se renderizaba sin forma y no se veia). */
+.update-banner {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 9000; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: min(420px, calc(100vw - 24px)); padding: 12px 12px 12px 18px;
+  background: #0f172a; color: #fff; border-radius: 16px; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.4);
+  animation: update-banner-in 0.35s ease-out;
+}
+@keyframes update-banner-in { from { opacity: 0; transform: translate(-50%, 16px); } }
+.update-banner strong { font-size: 1rem; }
+.update-banner__button { flex: none; border: 0; border-radius: 12px; padding: 12px 20px; background: #22c55e; color: #052e16; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.update-banner__button:active { transform: scale(0.97); }
+.update-overlay { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0f172a; color: #fff; }
+.update-overlay-card { width: min(380px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.update-overlay-card img { width: 72px; height: 72px; border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.4); }
+.update-overlay-card strong { font-size: 1.25rem; }
+.update-overlay-card span { font-variant-numeric: tabular-nums; opacity: 0.85; }
+.update-progress { width: 100%; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.update-progress-fill { height: 100%; border-radius: 999px; background: #86efac; transition: width 0.08s linear; }
+@media print { .update-banner, .update-overlay { display: none !important; } }
