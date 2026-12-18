@@ -51,7 +51,8 @@ function buildMenuItems(user: MarketUser): { id: MenuId; label: string }[] {
   const items: { id: MenuId; label: string }[] = [{ id: "productos", label: "Productos" }];
   if (has("stock")) items.push({ id: "stock", label: "Stock" });
   if (has("account")) items.push({ id: "clientes", label: "Clientes" });
-  if (isAdmin && has("panel")) items.push({ id: "panel", label: "Panel de control" });
+  // El operario ve el panel pero sin la ganancia (el servidor se la oculta).
+  if (has("panel")) items.push({ id: "panel", label: "Panel de control" });
   if (isAdmin && has("month")) items.push({ id: "mes", label: "Mes" });
   if (isAdmin && has("shifts")) items.push({ id: "turnos", label: "Turnos y caja" });
   if (isAdmin && has("monitor")) items.push({ id: "monitoreo", label: "Monitoreo" });

@@ -129,9 +129,19 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
           <span className="market-dashboard-stat__hint">{summary.salesCount} venta(s)</span>
         </div>
         <div className="market-dashboard-stat market-dashboard-stat--profit">
-          <span className="market-dashboard-stat__label">Ganancia ({Math.round(summary.profitMarginRatio * 100)}%)</span>
-          <strong className="market-dashboard-stat__value">{formatCurrency(summary.profitAmount)}</strong>
-          <span className="market-dashboard-stat__hint">Estimada sobre las ventas</span>
+          {summary.profitAmount === null || summary.profitMarginRatio === null ? (
+            <>
+              <span className="market-dashboard-stat__label">Ganancia</span>
+              <strong className="market-dashboard-stat__value" aria-label="Oculto">•••</strong>
+              <span className="market-dashboard-stat__hint">Solo la ve el administrador</span>
+            </>
+          ) : (
+            <>
+              <span className="market-dashboard-stat__label">Ganancia ({Math.round(summary.profitMarginRatio * 100)}%)</span>
+              <strong className="market-dashboard-stat__value">{formatCurrency(summary.profitAmount)}</strong>
+              <span className="market-dashboard-stat__hint">Estimada sobre las ventas</span>
+            </>
+          )}
         </div>
         {hideAccountPayments ? null : (
           <div className="market-dashboard-stat">
