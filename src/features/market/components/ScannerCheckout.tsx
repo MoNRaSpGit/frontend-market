@@ -20,11 +20,33 @@ function formatCurrency(amount: number) {
   }).format(amount);
 }
 
-const PAYMENT_CHOICES: { method: MarketPaymentMethod; label: string }[] = [
-  { method: "efectivo", label: "Efectivo" },
-  { method: "tarjeta", label: "POS" },
-  { method: "credito", label: "Cuenta corriente" }
-];
+// Iconos simples (trazo, sin librerias) para las fichas de pago.
+function PayIcon({ method }: { method: MarketPaymentMethod }) {
+  const common = { width: 40, height: 40, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (method === "efectivo") {
+    return (
+      <svg {...common}>
+        <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+        <circle cx="12" cy="12" r="2.8" />
+        <path d="M6 9.5v.01M18 14.5v.01" />
+      </svg>
+    );
+  }
+  if (method === "tarjeta") {
+    return (
+      <svg {...common}>
+        <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+        <path d="M2.5 10h19M6.5 15h4" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M8 3.5h8l3 3V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1h2z" />
+      <path d="M8.5 11h7M8.5 14.5h7M8.5 18h4" />
+    </svg>
+  );
+}
 
 // Cobrar (18/12/2026, pedido explicito): ya no hay "Confirmar cobro" / "Confirmar e imprimir". Al
 // tocar Cobrar se elige el medio de pago (Efectivo por defecto, POS o Cuenta corriente) y al tocarlo
@@ -100,23 +122,29 @@ export function ScannerCheckout({ total, isOpen, onOpen, onClose, onCharge }: Sc
             <p className="market-modal-card__total-label">Total a cobrar</p>
             <p className="market-modal-card__total market-modal-card__total--big">{formatCurrency(total)}</p>
 
-            <div className="market-pay-choices">
-              {PAYMENT_CHOICES.map((choice) => (
-                <button
-                  key={choice.method}
-                  ref={choice.method === "efectivo" ? defaultButtonRef : undefined}
-                  type="button"
-                  className={choice.method === "efectivo" ? "market-button market-button--primary market-button--big" : "market-button market-button--ghost market-button--big"}
-                  onClick={() => void handleChoose(choice.method)}
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting && choice.method === "efectivo" ? "Cobrando..." : choice.label}
-                </button>
-              ))}
-              <button type="button" className="market-button market-button--danger market-button--big" onClick={onClose} disabled={isSubmitting}>
-                Cancelar
+            <div className="market-pay-tiles">
+              <button
+                ref={defaultButtonRef}
+                type="button"
+                className="market-pay-tile market-pay-tile--cash"
+                onClick={() => void handleChoose("efectivo")}
+                disabled={isSubmitting}
+              >
+                <PayIcon method="efectivo" />
+                <span>{isSubmitting ? "Cobrando..." : "Efectivo"}</span>
+              </button>
+              <button type="button" className="market-pay-tile market-pay-tile--pos" onClick={() => void handleChoose("tarjeta")} disabled={isSubmitting}>
+                <PayIcon method="tarjeta" />
+                <span>POS</span>
               </button>
             </div>
+            <button type="button" className="market-pay-wide" onClick={() => void handleChoose("credito")} disabled={isSubmitting}>
+              <PayIcon method="credito" />
+              <span>Cuenta corriente</span>
+            </button>
+            <button type="button" className="market-pay-cancel" onClick={onClose} disabled={isSubmitting}>
+              Cancelar
+            </button>
             <p className="market-enter-hint">Enter = Efectivo</p>
           </div>
         </div>

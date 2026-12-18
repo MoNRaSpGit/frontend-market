@@ -157,5 +157,26 @@
 }
 
 /* Elegir medio de pago al cobrar (18/12/2026) */
-.market-pay-choices { display: grid; gap: 10px; margin-top: 8px; }
-.market-pay-choices .market-button { width: 100%; min-height: 64px; font-size: 1.25rem; }
+/* Cobro: dos fichas (Efectivo / POS) y abajo Cuenta corriente, mas Cancelar discreto. */
+.market-pay-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.market-pay-tile,
+.market-pay-wide {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  border: 2px solid transparent; border-radius: 18px; cursor: pointer; font-weight: 800;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.market-pay-tile { flex-direction: column; min-height: 132px; font-size: 1.35rem; }
+.market-pay-tile--cash { background: linear-gradient(160deg, #16a34a, #15803d); color: #fff; box-shadow: 0 8px 20px rgba(21, 128, 61, 0.28); }
+.market-pay-tile--pos { background: linear-gradient(160deg, #2563eb, #1d4ed8); color: #fff; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28); }
+.market-pay-wide { width: 100%; min-height: 64px; margin-top: 12px; background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; font-size: 1.15rem; }
+.market-pay-wide svg { width: 28px; height: 28px; }
+.market-pay-tile:hover:not(:disabled),
+.market-pay-wide:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
+.market-pay-tile:active:not(:disabled),
+.market-pay-wide:active:not(:disabled) { transform: scale(0.98); }
+.market-pay-tile:focus-visible,
+.market-pay-wide:focus-visible { outline: 3px solid #0f172a; outline-offset: 3px; }
+.market-pay-tile:disabled,
+.market-pay-wide:disabled { opacity: 0.6; cursor: default; }
+.market-pay-cancel { margin-top: 14px; background: none; border: 0; color: #64748b; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 8px 16px; }
+@media (max-width: 420px) { .market-pay-tile { min-height: 112px; font-size: 1.15rem; } }
