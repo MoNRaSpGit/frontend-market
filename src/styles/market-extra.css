@@ -211,3 +211,12 @@
 .update-progress { width: 100%; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
 .update-progress-fill { height: 100%; border-radius: 999px; background: #86efac; transition: width 0.08s linear; }
 @media print { .update-banner, .update-overlay { display: none !important; } }
+
+/* Stock: solapas "Quedan pocos" / "Lista" y boton "Armar lista". */
+.market-stock__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.market-stock__tab { min-height: 48px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; font-size: 1rem; font-weight: 800; color: #475569; cursor: pointer; }
+.market-stock__tab.is-active { background: #111; border-color: #111; color: #fff; }
+.market-stock__list-btn { justify-self: start; margin-top: 6px; padding: 8px 14px; border-radius: 10px; border: 2px solid #111; background: #fff; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+.market-stock__list-btn.is-in { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+.market-stock__list-actions { display: flex; gap: 10px; margin-top: 4px; }
+.market-stock__list-actions .market-button { flex: 1; min-height: 52px; }

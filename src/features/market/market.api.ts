@@ -103,6 +103,13 @@ export async function listProducts(search: string, withStock: boolean): Promise<
   return raw.items.map(mapProduct);
 }
 
+// Productos que quedan pocos (de 1 hasta maxStock unidades), los mas bajos primero.
+export async function listLowStockProducts(maxStock: number): Promise<MarketProduct[]> {
+  const response = await authFetch(`/market/products?maxStock=${maxStock}`, { headers: { Accept: "application/json" } });
+  const raw = await readJson<{ items: RawMarketProduct[] }>(response);
+  return raw.items.map(mapProduct);
+}
+
 export async function setProductStock(productId: number, stock: number): Promise<MarketProduct> {
   const response = await authFetch(`/market/products/${productId}`, {
     method: "PATCH",

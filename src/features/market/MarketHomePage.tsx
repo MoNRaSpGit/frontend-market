@@ -372,7 +372,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       {activeTopTab === "clientes" ? (
         <ClientesScreen onClose={() => setActiveTopTab("productos")} isAdmin={user.role === "admin"} />
       ) : activeTopTab === "stock" ? (
-        <StockScreen />
+        <StockScreen tenantSlug={user.tenantSlug} />
       ) : activeTopTab === "panel" ? (
         <MarketDashboardScreen />
       ) : activeTopTab === "mes" ? (
