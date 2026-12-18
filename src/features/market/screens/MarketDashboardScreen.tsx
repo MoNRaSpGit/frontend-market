@@ -3,7 +3,6 @@ import { toast } from "react-toastify";
 import { getSalesSummary } from "../market.api";
 import { formatAccountAmount } from "../market.account";
 import type { MarketSalesSummary, MarketSaleMovement } from "../market.types";
-import { PayIcon } from "../components/PayIcon";
 import { printSaleTicketByQz } from "../services/market.qzPrint";
 
 // "Panel de control" -- Modo Pro (24/09/2026, pedido explicito): "las
@@ -123,105 +122,74 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
     <div className="market-dashboard">
       <p className="market-dashboard-date">Hoy, {summary.date}</p>
 
-      <div className="market-dashboard-stats">
-        <div className="market-dashboard-stat">
-          <span className="market-dashboard-stat__label">Ventas</span>
-          <strong className="market-dashboard-stat__value">{formatCurrency(summary.totalAmount)}</strong>
-          <span className="market-dashboard-stat__hint">{summary.salesCount} venta(s)</span>
-        </div>
-        <div className="market-dashboard-stat market-dashboard-stat--profit">
-          {summary.profitAmount === null || summary.profitMarginRatio === null ? (
-            <>
-              <span className="market-dashboard-stat__label">Ganancia</span>
-              <strong className="market-dashboard-stat__value" aria-label="Oculto">•••</strong>
-              <span className="market-dashboard-stat__hint">Solo la ve el administrador</span>
-            </>
-          ) : (
-            <>
-              <span className="market-dashboard-stat__label">Ganancia ({Math.round(summary.profitMarginRatio * 100)}%)</span>
-              <strong className="market-dashboard-stat__value">{formatCurrency(summary.profitAmount)}</strong>
-              <span className="market-dashboard-stat__hint">Estimada sobre las ventas</span>
-            </>
-          )}
-        </div>
-        {hideAccountPayments ? null : (
-          <div className="market-dashboard-stat">
-            <span className="market-dashboard-stat__label">Cobros de cuentas</span>
-            <strong className="market-dashboard-stat__value">{formatAccountAmount(summary.accountPaymentsAmount ?? 0)}</strong>
-            <span className="market-dashboard-stat__hint">Aparte: el fiado ya cuenta en Ventas</span>
-          </div>
-        )}
-      </div>
-
-      {summary.byMethod ? (
-        <>
-          <div className="market-dashboard-section-header">
-            <h2 className="market-dashboard-section-title">Cómo se cobró</h2>
-          </div>
-          <div className="market-dash-pay">
-            <div className="market-dash-pay__tile market-dash-pay__tile--cash">
-              <PayIcon method="efectivo" size={30} />
-              <span className="market-dash-pay__label">Efectivo</span>
-              <strong className="market-dash-pay__amount">{formatCurrency(summary.byMethod.efectivo.amount)}</strong>
-              <span className="market-dash-pay__count">{summary.byMethod.efectivo.count} venta(s)</span>
+      {(() => {
+        // Caja = la de los turnos ABIERTOS (el operario ve la suya; el administrador, la suma de las abiertas).
+        // Caja actual = caja inicial + efectivo + cobros de cuenta (POS y cuenta corriente no entran en la caja).
+        const openBoxes = (summary.cashBoxes ?? []).filter((box) => box.isOpen);
+        const hasBox = openBoxes.length > 0;
+        const openingCash = openBoxes.reduce((sum, box) => sum + box.openingCash, 0);
+        const currentCash = openBoxes.reduce((sum, box) => sum + box.expectedCash, 0);
+        const boxHint = hasBox ? openBoxes.map((box) => box.shiftName).join(" + ") : "Sin turno abierto";
+        const byMethod = summary.byMethod;
+        return (
+          <div className="market-dashboard-stats market-dashboard-stats--grid">
+            <div className="market-dashboard-stat">
+              <span className="market-dashboard-stat__label">Ventas</span>
+              <strong className="market-dashboard-stat__value">{formatCurrency(summary.totalAmount)}</strong>
+              <span className="market-dashboard-stat__hint">{summary.salesCount} venta(s)</span>
             </div>
-            <div className="market-dash-pay__tile market-dash-pay__tile--pos">
-              <PayIcon method="tarjeta" size={30} />
-              <span className="market-dash-pay__label">POS</span>
-              <strong className="market-dash-pay__amount">{formatCurrency(summary.byMethod.tarjeta.amount)}</strong>
-              <span className="market-dash-pay__count">{summary.byMethod.tarjeta.count} venta(s)</span>
+            <div className="market-dashboard-stat market-dashboard-stat--profit">
+              <span className="market-dashboard-stat__label">
+                {summary.profitAmount === null || summary.profitMarginRatio === null ? "Ganancia" : `Ganancia (${Math.round(summary.profitMarginRatio * 100)}%)`}
+              </span>
+              {summary.profitAmount === null ? (
+                <>
+                  <strong className="market-dashboard-stat__value" aria-label="Oculto">•••</strong>
+                  <span className="market-dashboard-stat__hint">Solo la ve el administrador</span>
+                </>
+              ) : (
+                <>
+                  <strong className="market-dashboard-stat__value">{formatCurrency(summary.profitAmount)}</strong>
+                  <span className="market-dashboard-stat__hint">Estimada</span>
+                </>
+              )}
             </div>
-            <div className="market-dash-pay__tile market-dash-pay__tile--account">
-              <PayIcon method="credito" size={30} />
-              <span className="market-dash-pay__label">Cuenta corriente</span>
-              <strong className="market-dash-pay__amount">{formatCurrency(summary.byMethod.credito.amount)}</strong>
-              <span className="market-dash-pay__count">{summary.byMethod.credito.count} venta(s)</span>
+            <div className="market-dashboard-stat">
+              <span className="market-dashboard-stat__label">Caja inicial</span>
+              <strong className="market-dashboard-stat__value">{hasBox ? formatCurrency(openingCash) : "—"}</strong>
+              <span className="market-dashboard-stat__hint">{boxHint}</span>
             </div>
-          </div>
-        </>
-      ) : null}
-
-      {summary.cashBoxes?.length ? (
-        <>
-          <div className="market-dashboard-section-header">
-            <h2 className="market-dashboard-section-title">Caja</h2>
-          </div>
-          <div className="market-dash-boxes">
-            {summary.cashBoxes.map((box) => (
-              <section key={box.sessionId} className="market-dash-box">
-                <header className="market-dash-box__head">
-                  <div>
-                    <strong>{box.shiftName}</strong>
-                    <span>{box.userName}</span>
-                  </div>
-                  <span className={box.isOpen ? "market-dash-box__state is-open" : "market-dash-box__state"}>{box.isOpen ? "Abierta" : "Cerrada"}</span>
-                </header>
-                <dl className="market-dash-box__rows">
-                  <div>
-                    <dt>Caja inicial</dt>
-                    <dd>{formatCurrency(box.openingCash)}</dd>
-                  </div>
-                  <div>
-                    <dt>+ Ventas en efectivo</dt>
-                    <dd>{formatCurrency(box.cashSales)}</dd>
-                  </div>
-                  {box.accountPayments > 0 ? (
-                    <div>
-                      <dt>+ Cobros de cuentas</dt>
-                      <dd>{formatCurrency(box.accountPayments)}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-                <div className="market-dash-box__expected">
-                  <span>Debería haber en caja</span>
-                  <strong>{formatCurrency(box.expectedCash)}</strong>
+            <div className="market-dashboard-stat">
+              <span className="market-dashboard-stat__label">Caja actual</span>
+              <strong className="market-dashboard-stat__value">{hasBox ? formatCurrency(currentCash) : "—"}</strong>
+              <span className="market-dashboard-stat__hint">Inicial + efectivo</span>
+            </div>
+            {byMethod ? (
+              <>
+                <div className="market-dashboard-stat">
+                  <span className="market-dashboard-stat__label">Efectivo</span>
+                  <strong className="market-dashboard-stat__value">{formatCurrency(byMethod.efectivo.amount)}</strong>
+                  <span className="market-dashboard-stat__hint">{byMethod.efectivo.count} venta(s)</span>
                 </div>
-                <p className="market-dash-box__aside">POS y cuenta corriente no entran en la caja: {formatCurrency(box.cardSales)} y {formatCurrency(box.creditSales)}.</p>
-              </section>
-            ))}
+                <div className="market-dashboard-stat">
+                  <span className="market-dashboard-stat__label">POS</span>
+                  <strong className="market-dashboard-stat__value">{formatCurrency(byMethod.tarjeta.amount)}</strong>
+                  <span className="market-dashboard-stat__hint">{byMethod.tarjeta.count} venta(s)</span>
+                </div>
+                {hideAccountPayments ? null : (
+                  <div className="market-dashboard-stat market-dashboard-stat--wide">
+                    <span className="market-dashboard-stat__label">Cuenta corriente</span>
+                    <strong className="market-dashboard-stat__value">{formatCurrency(byMethod.credito.amount)}</strong>
+                    <span className="market-dashboard-stat__hint">
+                      {byMethod.credito.count} venta(s) · Cobrado hoy: {formatAccountAmount(summary.accountPaymentsAmount ?? 0)}
+                    </span>
+                  </div>
+                )}
+              </>
+            ) : null}
           </div>
-        </>
-      ) : null}
+        );
+      })()}
 
       {!hideAccountPayments && summary.accountPayments?.length ? (
         <>

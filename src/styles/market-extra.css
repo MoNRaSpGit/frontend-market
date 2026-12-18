@@ -182,33 +182,11 @@
 .market-pay-cancel { margin-top: 14px; background: none; border: 0; color: #64748b; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 8px 16px; }
 @media (max-width: 420px) { .market-pay-tile { min-height: 112px; font-size: 1.15rem; } }
 
-/* Panel de control: como se cobro (mismas fichas que el modal de pago) y caja del turno. */
-.market-dash-pay { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.market-dash-pay__tile { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 18px; color: #fff; }
-.market-dash-pay__tile--cash { background: linear-gradient(160deg, #16a34a, #15803d); box-shadow: 0 8px 20px rgba(21, 128, 61, 0.22); }
-.market-dash-pay__tile--pos { background: linear-gradient(160deg, #2563eb, #1d4ed8); box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22); }
-.market-dash-pay__tile--account { grid-column: 1 / -1; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 14px; background: #f1f5f9; color: #0f172a; border: 2px solid #cbd5e1; }
-.market-dash-pay__tile svg { margin-bottom: 4px; }
-.market-dash-pay__tile--account svg { margin: 0; width: 28px; height: 28px; }
-.market-dash-pay__label { font-weight: 700; font-size: 1rem; opacity: 0.92; }
-.market-dash-pay__amount { font-size: 1.7rem; line-height: 1.1; }
-.market-dash-pay__tile--account .market-dash-pay__amount { margin-left: auto; }
-.market-dash-pay__count { font-size: 0.85rem; opacity: 0.8; }
-.market-dash-pay__tile--account .market-dash-pay__count { flex-basis: 100%; }
-.market-dash-boxes { display: grid; gap: 12px; }
-.market-dash-box { border: 2px solid #e2e8f0; border-radius: 18px; padding: 16px; background: #fff; }
-.market-dash-box__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
-.market-dash-box__head div { display: flex; flex-direction: column; }
-.market-dash-box__head span { color: #64748b; font-size: 0.9rem; }
-.market-dash-box__state { padding: 4px 12px; border-radius: 999px; background: #e2e8f0; color: #475569 !important; font-weight: 700; font-size: 0.8rem !important; }
-.market-dash-box__state.is-open { background: #dcfce7; color: #15803d !important; }
-.market-dash-box__rows { margin: 0; display: grid; gap: 6px; }
-.market-dash-box__rows div { display: flex; justify-content: space-between; gap: 10px; }
-.market-dash-box__rows dt { color: #475569; }
-.market-dash-box__rows dd { margin: 0; font-weight: 700; }
-.market-dash-box__expected { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #0f172a; color: #fff; }
-.market-dash-box__expected strong { font-size: 1.6rem; }
-.market-dash-box__aside { margin: 10px 0 0; color: #64748b; font-size: 0.82rem; }
+/* Panel de control: fichas simples en dos columnas (ventas, ganancia, caja, efectivo, POS, cuenta corriente). */
+.market-dashboard-stats--grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+.market-dashboard-stats--grid .market-dashboard-stat { padding: 14px; }
+.market-dashboard-stats--grid .market-dashboard-stat__value { font-size: 1.5rem; }
+.market-dashboard-stat--wide { grid-column: 1 / -1; }
 
 /* Cartel "Hay una nueva actualizacion" (faltaban estos estilos: el cartel se renderizaba sin forma y no se veia). */
 .update-banner {
