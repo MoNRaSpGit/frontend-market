@@ -236,3 +236,20 @@
 .market-pagos__form input { min-height: 52px; border-radius: 10px; border: 2px solid #cbd5e1; padding: 0 14px; font-size: 1.1rem; background: #fff; }
 .market-pagos__form .market-button { min-height: 52px; }
 .market-pagos__total { color: #b91c1c; font-size: 1.2rem; }
+
+/* Puntos (19/12/2026): linea dorada en la ventana de cobro y pestaña Puntos. */
+.market-points-line { display: flex; gap: 8px; align-items: stretch; margin: -6px 0 14px; }
+.market-points-btn { flex: 1; min-height: 46px; border-radius: 12px; border: 2px dashed #d4a017; background: #fffbeb; color: #92400e; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.market-points-clear { flex: none; width: 46px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; font-weight: 800; cursor: pointer; }
+.market-points-picker { display: grid; gap: 8px; margin: -6px 0 10px; text-align: left; }
+.market-points-picker input { min-height: 50px; border-radius: 12px; border: 2px solid #d4a017; padding: 0 14px; font-size: 1.1rem; }
+.market-points-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 260px; overflow: auto; }
+.market-points-results button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; font-size: 1rem; cursor: pointer; text-align: left; }
+.market-points-results button:hover { border-color: #d4a017; background: #fffbeb; }
+.market-points-results small { color: #64748b; }
+.market-points-empty { margin: 0; color: #64748b; font-size: 0.95rem; }
+.market-points-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.market-points-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+.market-points-list li span { display: grid; gap: 2px; }
+.market-points-list li small { color: #64748b; }
+.market-points-list li strong { color: #b45309; font-size: 1.2rem; }

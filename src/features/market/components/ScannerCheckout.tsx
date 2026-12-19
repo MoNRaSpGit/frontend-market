@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useEscapeToCancel } from "../hooks/useEscapeToCancel";
-import type { MarketPaymentMethod } from "../market.types";
+import type { MarketPaymentMethod, MarketPointsClient } from "../market.types";
 import { PayIcon } from "./PayIcon";
+import { PointsPicker } from "./PointsPicker";
 
 type ScannerCheckoutProps = {
   total: number;
@@ -11,6 +12,10 @@ type ScannerCheckoutProps = {
   // Cobra con el medio elegido (y el ticket sale de una). Devuelve true si se cobro: el modal se
   // cierra. En "credito" abre el selector de cliente: devuelve true tambien para cerrar este modal.
   onCharge: (method: MarketPaymentMethod) => Promise<boolean>;
+  // Puntos (19/12/2026): cliente de puntos elegido (opcional). Sin la funcion en el plan, no se muestra.
+  pointsEnabled?: boolean;
+  pointsClient?: MarketPointsClient | null;
+  onPointsClientChange?: (client: MarketPointsClient | null) => void;
 };
 
 function formatCurrency(amount: number) {
@@ -24,8 +29,10 @@ function formatCurrency(amount: number) {
 // Cobrar (18/12/2026, pedido explicito): ya no hay "Confirmar cobro" / "Confirmar e imprimir". Al
 // tocar Cobrar se elige el medio de pago (Efectivo por defecto, POS o Cuenta corriente) y al tocarlo
 // se cobra e imprime de una. Enter = Efectivo.
-export function ScannerCheckout({ total, isOpen, onOpen, onClose, onCharge }: ScannerCheckoutProps) {
+export function ScannerCheckout({ total, isOpen, onOpen, onClose, onCharge, pointsEnabled = false, pointsClient = null, onPointsClientChange }: ScannerCheckoutProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Mientras se busca el cliente de puntos, Enter y Escape son del buscador (no cobran ni cierran).
+  const [pickingPoints, setPickingPoints] = useState(false);
   const defaultButtonRef = useRef<HTMLButtonElement>(null);
 
   // Autofocus en Efectivo al abrir: camino feliz por teclado (Enter en el escaner abre el modal,
@@ -36,7 +43,7 @@ export function ScannerCheckout({ total, isOpen, onOpen, onClose, onCharge }: Sc
     return () => window.clearTimeout(timeoutId);
   }, [isOpen]);
 
-  useEscapeToCancel(isOpen && !isSubmitting, onClose);
+  useEscapeToCancel(isOpen && !isSubmitting && !pickingPoints, onClose);
 
   // Guarda contra doble cobro: state no alcanza (dos Enter en el mismo instante leen el mismo valor
   // viejo), asi que se usa un ref.
@@ -65,7 +72,8 @@ export function ScannerCheckout({ total, isOpen, onOpen, onClose, onCharge }: Sc
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Enter" || event.repeat) return;
-      if ((event.target as HTMLElement | null)?.tagName === "BUTTON") return;
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === "BUTTON" || tag === "INPUT") return;
       event.preventDefault();
       void latestChooseRef.current("efectivo");
     }
@@ -95,6 +103,21 @@ export function ScannerCheckout({ total, isOpen, onOpen, onClose, onCharge }: Sc
             <p className="market-modal-card__total-label">Total a cobrar</p>
             <p className="market-modal-card__total market-modal-card__total--big">{formatCurrency(total)}</p>
 
+            {pointsEnabled && onPointsClientChange ? (
+              <PointsPicker
+                client={pointsClient}
+                disabled={isSubmitting}
+                onPickingChange={setPickingPoints}
+                onChange={(next) => {
+                  onPointsClientChange(next);
+                  // Elegido el cliente, el foco vuelve a Efectivo (Enter cobra).
+                  window.setTimeout(() => defaultButtonRef.current?.focus(), 0);
+                }}
+              />
+            ) : null}
+
+            {pickingPoints ? null : (
+            <>
             <div className="market-pay-tiles">
               <button
                 ref={defaultButtonRef}
@@ -120,6 +143,8 @@ export function ScannerCheckout({ total, isOpen, onOpen, onClose, onCharge }: Sc
               Cancelar
             </button>
             <p className="market-enter-hint">Enter = Efectivo</p>
+            </>
+            )}
           </div>
         </div>
       ) : null}

@@ -4,6 +4,8 @@ import type {
   CartItem,
   MarketAccountEntry,
   MarketCashPayment,
+  MarketPointsAward,
+  MarketPointsClient,
   MarketAccountHistory,
   MarketAccountPayment,
   MarketClient,
@@ -34,6 +36,8 @@ function mapProduct(raw: RawMarketProduct): MarketProduct {
 
 type SaleResponse = {
   item: MarketSale;
+  // Puntos (19/12/2026): si se eligio cliente de puntos, lo que sumo (null = no sumo o fallo).
+  points?: MarketPointsAward | null;
 };
 
 export function normalizeBarcode(barcode: string) {
@@ -143,11 +147,11 @@ function toSaleItems(items: CartItem[]) {
   }));
 }
 
-export async function createSale(items: CartItem[], paymentMethod: MarketPaymentMethod) {
+export async function createSale(items: CartItem[], paymentMethod: MarketPaymentMethod, pointsClientId?: number | null) {
   const response = await authFetch(`/market/sales`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ paymentMethod, items: toSaleItems(items) })
+    body: JSON.stringify({ paymentMethod, items: toSaleItems(items), ...(pointsClientId ? { pointsClientId } : {}) })
   });
 
   return readJson<SaleResponse>(response);
@@ -203,13 +207,29 @@ export async function listAccountEntries(clientId?: number): Promise<MarketAccou
 }
 
 // Fiar: venta y boleta en un solo paso. Con el mismo requestId no se repite.
-export async function createCreditSale(requestId: string, clientId: number, items: CartItem[]): Promise<MarketAccountEntry> {
+export async function createCreditSale(requestId: string, clientId: number, items: CartItem[], pointsClientId?: number | null): Promise<MarketAccountEntry & { points?: MarketPointsAward | null }> {
   const response = await authFetch(`/market/credit-sales`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ requestId, clientId, items: toSaleItems(items) })
+    body: JSON.stringify({ requestId, clientId, items: toSaleItems(items), ...(pointsClientId ? { pointsClientId } : {}) })
   });
-  return readJson<MarketAccountEntry>(response);
+  return readJson<MarketAccountEntry & { points?: MarketPointsAward | null }>(response);
+}
+
+// Puntos (19/12/2026): clientes de puntos (lista propia, no la de cuenta corriente).
+export async function listPointsClients(search = ""): Promise<MarketPointsClient[]> {
+  const query = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : "";
+  const response = await authFetch(`/market/points/clients${query}`, { cache: "no-store" });
+  return (await readJson<{ items: MarketPointsClient[] }>(response)).items;
+}
+
+export async function createPointsClient(name: string, phone: string): Promise<MarketPointsClient> {
+  const response = await authFetch(`/market/points/clients`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: name.trim(), ...(phone.trim() ? { phone: phone.trim() } : {}) })
+  });
+  return (await readJson<{ item: MarketPointsClient }>(response)).item;
 }
 
 export async function listAccountPayments(): Promise<MarketAccountPayment[]> {

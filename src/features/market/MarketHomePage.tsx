@@ -13,13 +13,14 @@ import { ScannerQuickAddModal } from "./components/ScannerQuickAddModal";
 import { SelectClientModal } from "./components/SelectClientModal";
 import { useMarketCart } from "./hooks/useMarketCart";
 import { createRequestKeeper } from "./market.account";
-import type { CartItem, MarketClient, MarketPaymentMethod, MarketShift, MarketShiftSession, MarketUser } from "./market.types";
+import type { CartItem, MarketClient, MarketPaymentMethod, MarketPointsAward, MarketPointsClient, MarketShift, MarketShiftSession, MarketUser } from "./market.types";
 import { printSaleTicket } from "./services/market.print";
 import { TICKET_BRAND } from "./services/market.ticketImage";
 import { TENANT_TICKET_BRANDS } from "./tenantBrands";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { MarketDashboardScreen } from "./screens/MarketDashboardScreen";
 import { PagosScreen } from "./screens/PagosScreen";
+import { PuntosScreen } from "./screens/PuntosScreen";
 import { MonitorScreen } from "./screens/MonitorScreen";
 import { MonthScreen } from "./screens/MonthScreen";
 import { ShiftsScreen } from "./screens/ShiftsScreen";
@@ -29,7 +30,7 @@ import { setAppBusy } from "../../shared/state/appActivity";
 // cuenta corriente, clientes, stock; y para el administrador: panel de control, mes, turnos y
 // cierre de caja, monitoreo. Las pestañas dependen del ROL (administrador / operario) y del PLAN
 // del comercio (user.features). El servidor verifica ambas cosas; aca solo se esconde lo que no va.
-type MarketTopTab = "productos" | "stock" | "panel" | "pagos" | "clientes" | "mes" | "turnos" | "monitoreo";
+type MarketTopTab = "productos" | "stock" | "panel" | "pagos" | "puntos" | "clientes" | "mes" | "turnos" | "monitoreo";
 
 // Productos sin codigo (18/12/2026, pedido explicito): en vez de "Producto Manual", 4 botones. El nombre
 // del boton es el que sale en la venta y en el ticket ("Fruta y verdura $120").
@@ -63,6 +64,8 @@ function buildMenuItems(user: MarketUser): { id: MenuId; label: string }[] {
   if (has("panel")) items.push({ id: "panel", label: "Panel de control" });
   // Pagos que salen de la caja (18/12/2026): los anota quien este vendiendo.
   if (has("sell")) items.push({ id: "pagos", label: "Pagos" });
+  // Puntos (19/12/2026): clientes que juntan puntos (lista propia, no la de cuenta corriente).
+  if (has("points")) items.push({ id: "puntos", label: "Puntos" });
   if (isAdmin && has("month")) items.push({ id: "mes", label: "Mes" });
   if (isAdmin && has("shifts")) items.push({ id: "turnos", label: "Turnos y caja" });
   if (isAdmin && has("monitor")) items.push({ id: "monitoreo", label: "Monitoreo" });
@@ -98,6 +101,8 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
   const [quickAddBarcode, setQuickAddBarcode] = useState<string | null>(null);
   // Categoria del producto sin codigo que se esta cargando (null = ventanita cerrada).
   const [manualCategory, setManualCategory] = useState<string | null>(null);
+  // Puntos (19/12/2026): cliente de puntos elegido en la ventana de cobro (se suelta al terminar la venta).
+  const [pointsClient, setPointsClient] = useState<MarketPointsClient | null>(null);
   const isManualOpen = manualCategory !== null;
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [activeTopTab, setActiveTopTab] = useState<MarketTopTab>(() => loadStoredTopTab(menuItems.map((item) => item.id)) ?? "productos");
@@ -271,16 +276,24 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
   }
 
   // Imprime el ticket aparte, sin esperar: un problema de impresora nunca traba la venta.
-  function printTicketAsync(items: CartItem[], total: number, paymentMethod: MarketPaymentMethod) {
+  function printTicketAsync(items: CartItem[], total: number, paymentMethod: MarketPaymentMethod, points: MarketPointsAward | null = null) {
     void printSaleTicket({
       externalId: `market-${Date.now()}`,
       chargedAtIso: new Date().toISOString(),
       paymentMethod,
       items,
-      total
+      total,
+      points
     }).catch((printError) => {
       toast.error(printError instanceof Error ? `No se pudo imprimir: ${printError.message}` : "No se pudo imprimir el ticket.");
     });
+  }
+
+  // Puntos (19/12/2026): aviso en pantalla y el cliente de puntos se suelta para la proxima venta.
+  function announcePoints(points: MarketPointsAward | null) {
+    if (pointsClient && !points) toast.error("La venta quedó hecha, pero no se pudieron sumar los puntos.");
+    if (points) toast.success(`⭐ ${points.clientName}: tenía ${points.before}, sumó +${points.added}, ahora ${points.after}.`);
+    setPointsClient(null);
   }
 
   // Cobrar (18/12/2026): el medio de pago se elige en el modal y el ticket sale de una. Efectivo y
@@ -293,10 +306,11 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
     try {
       const ticketItems = cartItems;
       const ticketTotal = total;
-      await createSale(cartItems, method);
+      const result = await createSale(cartItems, method, pointsClient?.id ?? null);
       clearCart();
       toast.success("Venta confirmada.");
-      printTicketAsync(ticketItems, ticketTotal, method);
+      announcePoints(result.points ?? null);
+      printTicketAsync(ticketItems, ticketTotal, method, result.points ?? null);
       return true;
     } catch (chargeError) {
       toast.error(chargeError instanceof Error ? chargeError.message : "No se pudo confirmar la venta.");
@@ -324,12 +338,13 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       );
       const ticketItems = cartItems;
       const ticketTotal = total;
-      await createCreditSale(requestId, clientId, cartItems);
+      const entry = await createCreditSale(requestId, clientId, cartItems, pointsClient?.id ?? null);
       creditRequest.current.done();
       clearCart();
       setFiarClients(null);
       toast.success("Venta a cuenta corriente registrada.");
-      printTicketAsync(ticketItems, ticketTotal, "credito");
+      announcePoints(entry.points ?? null);
+      printTicketAsync(ticketItems, ticketTotal, "credito", entry.points ?? null);
     } catch (chargeError) {
       toast.error(chargeError instanceof Error ? chargeError.message : "No se pudo registrar la venta a credito.");
     } finally {
@@ -386,6 +401,8 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
         <MarketDashboardScreen />
       ) : activeTopTab === "pagos" ? (
         <PagosScreen />
+      ) : activeTopTab === "puntos" ? (
+        <PuntosScreen />
       ) : activeTopTab === "mes" ? (
         <MonthScreen />
       ) : activeTopTab === "turnos" ? (
@@ -429,6 +446,9 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
                 onOpen={() => setIsCheckoutOpen(true)}
                 onClose={() => setIsCheckoutOpen(false)}
                 onCharge={handleCharge}
+                pointsEnabled={user.features.includes("points")}
+                pointsClient={pointsClient}
+                onPointsClientChange={setPointsClient}
               />
             </>
           ) : (

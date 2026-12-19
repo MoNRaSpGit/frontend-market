@@ -310,6 +310,26 @@ async function renderSaleTicketCanvas(ticket: SaleTicket): Promise<HTMLCanvasEle
     rule();
   }
 
+  // Puntos (19/12/2026): el cliente ve lo que tenia, lo que sumo y lo que tiene ahora.
+  if (!isAccount && ticket.points) {
+    const points = ticket.points;
+    y += 36;
+    text("★ PUNTOS — " + points.clientName, center, 24, 900, "center");
+    y += 32;
+    text("Tenías", left + 10, 22, 600);
+    text(String(points.before), right - 10, 22, 700, "right");
+    y += 30;
+    text("Sumaste", left + 10, 22, 600);
+    text("+" + points.added, right - 10, 22, 800, "right");
+    y += 10;
+    ctx.fillRect(left + 10, y, right - left - 20, 2);
+    y += 34;
+    text("Ahora tenés", left + 10, 26, 900);
+    text(String(points.after) + " puntos", right - 10, 26, 900, "right");
+    y += 18;
+    rule();
+  }
+
   // Cierre
   y += 42;
   text(isAccount ? "¡GRACIAS!" : TICKET_BRAND.thanks, center, 28, 900, "center", true);

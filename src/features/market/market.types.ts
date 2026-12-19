@@ -138,7 +138,7 @@ export type MarketAccountEntry = {
 // ---- Sesion, turnos, mes y monitoreo (Logic Lab Market, 18/12/2026) ----
 
 export type MarketRole = "admin" | "operario";
-export type MarketFeature = "sell" | "stock" | "account" | "panel" | "month" | "shifts" | "monitor";
+export type MarketFeature = "sell" | "stock" | "account" | "panel" | "month" | "shifts" | "monitor" | "points";
 
 export type MarketUser = {
   userId: number;
@@ -196,3 +196,8 @@ export type MarketLiveCart = {
   items: { name: string; quantity: number; price: number }[];
   updatedAt: string;
 };
+
+// Puntos (19/12/2026): clientes de puntos, separados de los de cuenta corriente.
+export type MarketPointsClient = { id: number; name: string; phone: string | null; points: number; createdAt: string };
+// Lo que paso con los puntos en una venta (va al ticket): "Tenia 20, sumo +5, ahora 25".
+export type MarketPointsAward = { clientId: number; clientName: string; before: number; added: number; after: number };

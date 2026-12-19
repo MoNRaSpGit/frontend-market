@@ -7,6 +7,8 @@ export type SaleTicket = {
   items: CartItem[];
   total: number;
   storeName?: string;
+  // Puntos (19/12/2026): "Ramón — tenía 20, sumó +5, ahora 25".
+  points?: { clientName: string; before: number; added: number; after: number } | null;
 };
 
 const TICKET_WIDTH = 42;
