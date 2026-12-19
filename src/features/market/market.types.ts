@@ -178,6 +178,22 @@ export type MarketShiftDaySession = MarketShiftSession & {
 
 export type MarketShiftDay = { date: string; sessions: MarketShiftDaySession[] };
 
+// Ticket de cierre de caja de un turno (19/12/2026).
+export type MarketShiftReport = {
+  session: MarketShiftSession;
+  note: string | null;
+  expectedCash: number;
+  cash: { total: number; count: number };
+  card: { total: number; count: number };
+  credit: { total: number; count: number };
+  cashPayments: MarketCashPayment[];
+  cashPaymentsTotal: number;
+  credits: { clientName: string; amount: number }[];
+  accountPayments: { clientName: string; amount: number }[];
+  accountPaymentsTotal: number;
+  totalOwed: number;
+};
+
 export type MarketMonthDay = { date: string; salesCount: number; totalAmount: number };
 
 export type MarketMonthReport = {

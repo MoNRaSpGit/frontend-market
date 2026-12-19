@@ -18,6 +18,7 @@ import type {
   MarketSalesSummary,
   MarketShift,
   MarketShiftDay,
+  MarketShiftReport,
   MarketShiftSession,
   MarketUser
 } from "./market.types";
@@ -336,6 +337,11 @@ export async function saveShifts(names: string[]): Promise<MarketShift[]> {
     body: JSON.stringify({ shifts: names.map((name) => ({ name })) })
   });
   return (await readJson<{ shifts: MarketShift[] }>(response)).shifts;
+}
+
+export async function getShiftReport(sessionId: number): Promise<MarketShiftReport> {
+  const response = await authFetch(`/market/shifts/sessions/${sessionId}/report`, { cache: "no-store" });
+  return readJson<MarketShiftReport>(response);
 }
 
 export async function getShiftsDay(date?: string): Promise<MarketShiftDay> {

@@ -258,3 +258,17 @@
 .market-dashboard-pay { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
 .market-dashboard-pay__btn { min-height: 40px; padding: 0 16px; border-radius: 10px; border: 2px solid #2563eb; background: #fff; color: #1d4ed8; font-weight: 800; cursor: pointer; }
 .market-dashboard-pay__btn:disabled { opacity: 0.6; cursor: default; }
+
+/* Ticket de cierre de caja (19/12/2026). */
+.market-close-report { display: flex; flex-direction: column; gap: 14px; max-width: 460px; max-height: 92vh; }
+.market-close-report__paper { overflow-y: auto; min-height: 0; padding: 4px 6px; font-family: "Consolas", "Courier New", monospace; font-size: 1rem; color: #0f172a; }
+.market-close-report__paper p { margin: 3px 0; }
+.market-close-report__paper hr { border: 0; border-top: 2px dashed #94a3b8; margin: 10px 0; }
+.market-close-report__title { text-align: center; font-weight: 800; font-size: 1.25rem; }
+.market-close-report__center { text-align: center; }
+.market-close-report__section { font-weight: 800; }
+.market-close-report__row { display: flex; justify-content: space-between; gap: 12px; }
+.market-close-report__row span:last-child { white-space: nowrap; }
+.market-close-report__row.is-strong { font-weight: 800; font-size: 1.1rem; }
+.market-close-report__actions { display: flex; gap: 10px; }
+.market-close-report__actions .market-button { flex: 1; }

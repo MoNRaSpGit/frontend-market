@@ -390,7 +390,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       </header>
 
       {isClosingShift && currentShift ? (
-        <CloseShiftModal shiftName={currentShift.shiftName} onCancel={() => setIsClosingShift(false)} onClosed={onLogout} />
+        <CloseShiftModal shiftName={currentShift.shiftName} storeName={user.tenantName} onCancel={() => setIsClosingShift(false)} onClosed={onLogout} />
       ) : null}
 
       {activeTopTab === "clientes" ? (
@@ -406,7 +406,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       ) : activeTopTab === "mes" ? (
         <MonthScreen />
       ) : activeTopTab === "turnos" ? (
-        <ShiftsScreen shifts={shifts} onShiftsChange={onShiftsChange} />
+        <ShiftsScreen shifts={shifts} storeName={user.tenantName} onShiftsChange={onShiftsChange} />
       ) : activeTopTab === "monitoreo" ? (
         <MonitorScreen />
       ) : (

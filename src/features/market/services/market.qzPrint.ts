@@ -133,7 +133,7 @@ export async function printBarcodeTicketsByQz(ticket: BarcodeTicket, copies: num
   return printRawByQz(buildRawBarcodeTicketLines(ticket, copies));
 }
 
-async function printRawByQz(data: Array<string | object>) {
+export async function printRawByQz(data: Array<string | object>) {
   await ensureQzConnected();
 
   const attemptPrinter = async (printerName: string) => {

@@ -1,11 +1,24 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
-import { closeShift } from "../market.api";
+import { closeShift, getShiftReport } from "../market.api";
 import { parseAmountInput } from "../market.account";
+import type { MarketShiftReport } from "../market.types";
+import { CloseReportModal } from "./CloseReportModal";
 
 // Cierre de turno: el operario CUENTA la plata sin ver cuanto "deberia" haber (conteo a ciegas);
-// la diferencia la ve el administrador en Turnos y caja.
-export function CloseShiftModal({ shiftName, onClosed, onCancel }: { shiftName: string; onClosed: () => void; onCancel: () => void }) {
+// ya cerrado (con lo contado guardado) sale el ticket con todo el detalle, para verlo e imprimirlo.
+export function CloseShiftModal({
+  shiftName,
+  storeName,
+  onClosed,
+  onCancel
+}: {
+  shiftName: string;
+  storeName: string;
+  onClosed: () => void;
+  onCancel: () => void;
+}) {
+  const [report, setReport] = useState<MarketShiftReport | null>(null);
   const [cashInput, setCashInput] = useState("");
   const [note, setNote] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -20,15 +33,23 @@ export function CloseShiftModal({ shiftName, onClosed, onCancel }: { shiftName: 
     }
     setIsLoading(true);
     try {
-      await closeShift(cash, note.trim() || undefined);
+      const session = await closeShift(cash, note.trim() || undefined);
       toast.success("Turno cerrado. ¡Gracias!");
-      onClosed();
+      try {
+        setReport(await getShiftReport(session.id));
+      } catch {
+        // El turno ya quedo cerrado: el administrador puede sacar el ticket en Turnos y caja.
+        toast.error("No se pudo armar el ticket. Queda guardado en Turnos y caja.");
+        onClosed();
+      }
     } catch (closeError) {
       toast.error(closeError instanceof Error ? closeError.message : "No se pudo cerrar el turno.");
     } finally {
       setIsLoading(false);
     }
   }
+
+  if (report) return <CloseReportModal report={report} storeName={storeName} exitAfterPrint onClose={onClosed} />;
 
   return (
     <div className="market-modal-overlay" role="dialog" aria-modal="true" aria-label="Cerrar turno">

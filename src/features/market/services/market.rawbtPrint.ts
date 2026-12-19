@@ -16,6 +16,11 @@ function isRawBtAvailable() {
   return typeof window !== "undefined";
 }
 
+// Lineas ESC/POS ya armadas y sin acentos (ticket de cierre de caja).
+export function printRawByRawBt(lines: string[]) {
+  window.location.href = `rawbt:base64,${window.btoa(lines.join(""))}`;
+}
+
 export async function printSaleTicketByRawBt(ticket: SaleTicket) {
   if (!isRawBtAvailable()) {
     throw new Error("RawBT no esta disponible en este entorno.");

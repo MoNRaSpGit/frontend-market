@@ -141,7 +141,7 @@ export async function primeUsbPrinterConnection() {
   }
 }
 
-export async function printSaleTicketByWebUsb(ticket: SaleTicket) {
+async function ensureUsbPrinter() {
   const usb = getUsbApi();
   if (!usb) {
     throw new Error("WebUSB no esta disponible en este navegador.");
@@ -152,6 +152,10 @@ export async function printSaleTicketByWebUsb(ticket: SaleTicket) {
     // muestra el picker de dispositivos USB, despues queda recordado.
     cachedUsbPrinter = await usb.requestDevice({ filters: [{ classCode: 7 }] });
   }
+}
+
+export async function printSaleTicketByWebUsb(ticket: SaleTicket) {
+  await ensureUsbPrinter();
 
   const sanitizedTicket: SaleTicket = {
     ...ticket,
@@ -167,6 +171,16 @@ export async function printSaleTicketByWebUsb(ticket: SaleTicket) {
     console.warn("[market-print] ticket con imagen fallo, sale el de texto.", renderError);
     lines = buildRawTicketLines(sanitizedTicket, { drawerKick: true });
   }
+  return sendByWebUsb(lines);
+}
+
+// Lineas ESC/POS ya armadas (ticket de cierre de caja).
+export async function printRawByWebUsb(lines: string[]) {
+  await ensureUsbPrinter();
+  return sendByWebUsb(lines);
+}
+
+async function sendByWebUsb(lines: string[]) {
   const { device, path } = await connectPrinter(cachedUsbPrinter);
 
   try {

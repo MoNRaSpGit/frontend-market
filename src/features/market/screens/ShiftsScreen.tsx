@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { getShiftsDay, saveShifts } from "../market.api";
+import { getShiftReport, getShiftsDay, saveShifts } from "../market.api";
+import { CloseReportModal } from "../components/CloseReportModal";
 import { formatAccountAmount } from "../market.account";
-import type { MarketShift, MarketShiftDay } from "../market.types";
+import type { MarketShift, MarketShiftDay, MarketShiftReport } from "../market.types";
 
 // Turnos y caja (solo administrador): el cierre de caja de cada turno del dia (lo esperado contra
 // lo que conto el operario) y la configuracion de los turnos del comercio (Turno 1 / Turno 2,
@@ -15,7 +16,16 @@ function formatTime(isoDate: string) {
   return new Date(isoDate).toLocaleTimeString("es-UY", { timeZone: "America/Montevideo", hour: "2-digit", minute: "2-digit" });
 }
 
-export function ShiftsScreen({ shifts, onShiftsChange }: { shifts: MarketShift[]; onShiftsChange: (shifts: MarketShift[]) => void }) {
+export function ShiftsScreen({
+  shifts,
+  storeName,
+  onShiftsChange
+}: {
+  shifts: MarketShift[];
+  storeName: string;
+  onShiftsChange: (shifts: MarketShift[]) => void;
+}) {
+  const [report, setReport] = useState<MarketShiftReport | null>(null);
   const [date, setDate] = useState(todayLabel);
   const [day, setDay] = useState<MarketShiftDay | null>(null);
   const [names, setNames] = useState<string[]>(shifts.map((shift) => shift.name));
@@ -32,6 +42,14 @@ export function ShiftsScreen({ shifts, onShiftsChange }: { shifts: MarketShift[]
       cancelled = true;
     };
   }, [date]);
+
+  async function handleShowTicket(sessionId: number) {
+    try {
+      setReport(await getShiftReport(sessionId));
+    } catch (reportError) {
+      toast.error(reportError instanceof Error ? reportError.message : "No se pudo armar el ticket.");
+    }
+  }
 
   async function handleSave() {
     const clean = names.map((name) => name.trim()).filter(Boolean);
@@ -50,6 +68,7 @@ export function ShiftsScreen({ shifts, onShiftsChange }: { shifts: MarketShift[]
 
   return (
     <div className="market-dashboard">
+      {report ? <CloseReportModal report={report} storeName={storeName} onClose={() => setReport(null)} /> : null}
       <div className="market-dashboard-section-header">
         <h2 className="market-dashboard-section-title">Cierre de caja</h2>
         <input type="date" value={date} max={todayLabel()} onChange={(event) => event.target.value && setDate(event.target.value)} />
@@ -109,6 +128,9 @@ export function ShiftsScreen({ shifts, onShiftsChange }: { shifts: MarketShift[]
                     </>
                   )}
                 </dl>
+                <button type="button" className="market-button market-button--ghost" onClick={() => void handleShowTicket(session.id)}>
+                  Ver ticket
+                </button>
               </section>
             );
           })}
