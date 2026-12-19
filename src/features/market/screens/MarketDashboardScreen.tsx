@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { getSalesSummary } from "../market.api";
 import { formatAccountAmount } from "../market.account";
-import type { MarketSalesSummary, MarketSaleMovement } from "../market.types";
+import type { MarketCashPayment, MarketSalesSummary, MarketSaleMovement } from "../market.types";
 import { printSaleTicketByQz } from "../services/market.qzPrint";
 
 // "Panel de control" -- Modo Pro (24/09/2026, pedido explicito): "las
@@ -162,7 +162,11 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
             <div className="market-dashboard-stat">
               <span className="market-dashboard-stat__label">Caja actual</span>
               <strong className="market-dashboard-stat__value">{hasBox ? formatCurrency(currentCash) : "—"}</strong>
-              <span className="market-dashboard-stat__hint">Inicial + efectivo</span>
+              <span className="market-dashboard-stat__hint">
+                {(summary.cashPayments ?? []).length > 0
+                  ? `Inicial + efectivo − pagos (${formatCurrency((summary.cashPayments ?? []).reduce((sum, item) => sum + item.amount, 0))})`
+                  : "Inicial + efectivo"}
+              </span>
             </div>
             {byMethod ? (
               <>
@@ -215,9 +219,14 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
         // que ya trae summary.sales), pero para MOSTRAR se invierte --
         // la mas reciente primero, igual que en Joker -- asi el recorte
         // de 5 muestra lo que acaba de pasar, no lo mas viejo del dia.
-        const recentFirst = [...summary.sales].reverse();
+        // 18/12/2026: los pagos (pestaña Pagos) van mezclados con las ventas, por hora, con franja roja.
+        type Movement = { kind: "sale"; at: string; sale: MarketSaleMovement } | { kind: "payment"; at: string; payment: MarketCashPayment };
+        const recentFirst: Movement[] = [
+          ...summary.sales.map((sale) => ({ kind: "sale" as const, at: sale.createdAt, sale })),
+          ...(summary.cashPayments ?? []).map((payment) => ({ kind: "payment" as const, at: payment.createdAt, payment }))
+        ].sort((a, b) => b.at.localeCompare(a.at));
         const hasHiddenMovements = recentFirst.length > MOVEMENTS_PREVIEW_COUNT;
-        const visibleSales = showAllMovements ? recentFirst : recentFirst.slice(0, MOVEMENTS_PREVIEW_COUNT);
+        const visibleMovements = showAllMovements ? recentFirst : recentFirst.slice(0, MOVEMENTS_PREVIEW_COUNT);
 
         return (
           <>
@@ -230,9 +239,23 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
               ) : null}
             </div>
 
-            {visibleSales.length ? (
+            {visibleMovements.length ? (
               <ul className="market-dashboard-movements">
-                {visibleSales.map((sale) => {
+                {visibleMovements.map((movement) => {
+                  if (movement.kind === "payment") {
+                    const payment = movement.payment;
+                    return (
+                      <li key={"pago-" + payment.id} className="market-dashboard-movement market-dashboard-movement--payment">
+                        <div className="market-dashboard-movement__header">
+                          <span className="market-dashboard-movement__badge market-dashboard-movement__badge--payment">Pago</span>
+                          <span className="market-dashboard-movement__time">{formatTime(payment.createdAt)}</span>
+                          <strong className="market-dashboard-movement__total market-pagos__amount">− {formatCurrency(payment.amount)}</strong>
+                        </div>
+                        <p className="market-dashboard-movement__items">{payment.description}</p>
+                      </li>
+                    );
+                  }
+                  const sale = movement.sale;
                   const isExpanded = expandedSaleIds.has(sale.id);
                   return (
                     <li

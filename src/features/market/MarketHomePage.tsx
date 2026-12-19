@@ -19,6 +19,7 @@ import { TICKET_BRAND } from "./services/market.ticketImage";
 import { TENANT_TICKET_BRANDS } from "./tenantBrands";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { MarketDashboardScreen } from "./screens/MarketDashboardScreen";
+import { PagosScreen } from "./screens/PagosScreen";
 import { MonitorScreen } from "./screens/MonitorScreen";
 import { MonthScreen } from "./screens/MonthScreen";
 import { ShiftsScreen } from "./screens/ShiftsScreen";
@@ -28,7 +29,11 @@ import { setAppBusy } from "../../shared/state/appActivity";
 // cuenta corriente, clientes, stock; y para el administrador: panel de control, mes, turnos y
 // cierre de caja, monitoreo. Las pestañas dependen del ROL (administrador / operario) y del PLAN
 // del comercio (user.features). El servidor verifica ambas cosas; aca solo se esconde lo que no va.
-type MarketTopTab = "productos" | "stock" | "panel" | "clientes" | "mes" | "turnos" | "monitoreo";
+type MarketTopTab = "productos" | "stock" | "panel" | "pagos" | "clientes" | "mes" | "turnos" | "monitoreo";
+
+// Productos sin codigo (18/12/2026, pedido explicito): en vez de "Producto Manual", 4 botones. El nombre
+// del boton es el que sale en la venta y en el ticket ("Fruta y verdura $120").
+const MANUAL_CATEGORIES = ["Fruta y verdura", "Carne", "Pan", "Otros"];
 
 const NOT_FOUND_MESSAGE = "Producto no encontrado.";
 // Atajo de teclado: cualquiera de las 4 flechas abre "Producto manual". Arriba
@@ -56,6 +61,8 @@ function buildMenuItems(user: MarketUser): { id: MenuId; label: string }[] {
   if (has("account")) items.push({ id: "clientes", label: "Clientes" });
   // El operario ve el panel pero sin la ganancia (el servidor se la oculta).
   if (has("panel")) items.push({ id: "panel", label: "Panel de control" });
+  // Pagos que salen de la caja (18/12/2026): los anota quien este vendiendo.
+  if (has("sell")) items.push({ id: "pagos", label: "Pagos" });
   if (isAdmin && has("month")) items.push({ id: "mes", label: "Mes" });
   if (isAdmin && has("shifts")) items.push({ id: "turnos", label: "Turnos y caja" });
   if (isAdmin && has("monitor")) items.push({ id: "monitoreo", label: "Monitoreo" });
@@ -89,7 +96,9 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [focusSignal, setFocusSignal] = useState(0);
   const [quickAddBarcode, setQuickAddBarcode] = useState<string | null>(null);
-  const [isManualOpen, setIsManualOpen] = useState(false);
+  // Categoria del producto sin codigo que se esta cargando (null = ventanita cerrada).
+  const [manualCategory, setManualCategory] = useState<string | null>(null);
+  const isManualOpen = manualCategory !== null;
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [activeTopTab, setActiveTopTab] = useState<MarketTopTab>(() => loadStoredTopTab(menuItems.map((item) => item.id)) ?? "productos");
   const [fiarClients, setFiarClients] = useState<MarketClient[] | null>(null);
@@ -177,7 +186,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       if (isCheckoutOpen || quickAddBarcode || editingProductId !== null || fiarClients !== null) return;
 
       event.preventDefault();
-      setIsManualOpen(true);
+      setManualCategory("Otros");
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -257,8 +266,8 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
   }
 
   function handleManualConfirm(price: number) {
-    addManualItem(price, "Producto Manual");
-    setIsManualOpen(false);
+    addManualItem(price, manualCategory ?? "Otros");
+    setManualCategory(null);
   }
 
   // Imprime el ticket aparte, sin esperar: un problema de impresora nunca traba la venta.
@@ -375,6 +384,8 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
         <StockScreen tenantSlug={user.tenantSlug} />
       ) : activeTopTab === "panel" ? (
         <MarketDashboardScreen />
+      ) : activeTopTab === "pagos" ? (
+        <PagosScreen />
       ) : activeTopTab === "mes" ? (
         <MonthScreen />
       ) : activeTopTab === "turnos" ? (
@@ -393,9 +404,13 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
             focusSignal={focusSignal}
           />
 
-          <button type="button" className="market-manual-btn" onClick={() => setIsManualOpen(true)}>
-            Producto Manual
-          </button>
+          <div className="market-manual-categories">
+            {MANUAL_CATEGORIES.map((category) => (
+              <button key={category} type="button" className="market-manual-btn market-manual-btn--category" onClick={() => setManualCategory(category)}>
+                {category}
+              </button>
+            ))}
+          </div>
 
           {cartItems.length ? (
             <>
@@ -427,7 +442,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
           ) : null}
 
           {isManualOpen ? (
-            <ManualProductModal title="Producto Manual" onClose={() => setIsManualOpen(false)} onConfirm={handleManualConfirm} />
+            <ManualProductModal title={manualCategory ?? "Otros"} onClose={() => setManualCategory(null)} onConfirm={handleManualConfirm} />
           ) : null}
 
           {fiarClients !== null ? (

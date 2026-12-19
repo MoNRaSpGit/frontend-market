@@ -220,3 +220,19 @@
 .market-stock__list-btn.is-in { background: #dcfce7; border-color: #16a34a; color: #15803d; }
 .market-stock__list-actions { display: flex; gap: 10px; margin-top: 4px; }
 .market-stock__list-actions .market-button { flex: 1; min-height: 52px; }
+
+/* Productos sin codigo (18/12/2026): 4 botones en fila (2 x 2 en celular). */
+.market-manual-categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 760px; margin: 0 auto; }
+@media (max-width: 520px) { .market-manual-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.market-manual-btn--category { width: 100%; min-height: 60px; padding: 0.6rem 0.5rem; font-size: 1.05rem; line-height: 1.15; }
+
+/* Pagos que salen de la caja (18/12/2026): franja roja a la izquierda, sin pintar todo de rojo. */
+.market-dashboard-movement--payment { border-left: 6px solid #dc2626; }
+.market-dashboard-movement__badge--payment { background: #fee2e2; color: #b91c1c; }
+.market-pagos__amount { color: #b91c1c; }
+.market-pagos { display: grid; gap: 12px; }
+.market-pagos__form { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; }
+@media (max-width: 640px) { .market-pagos__form { grid-template-columns: 1fr; } }
+.market-pagos__form input { min-height: 52px; border-radius: 10px; border: 2px solid #cbd5e1; padding: 0 14px; font-size: 1.1rem; background: #fff; }
+.market-pagos__form .market-button { min-height: 52px; }
+.market-pagos__total { color: #b91c1c; font-size: 1.2rem; }

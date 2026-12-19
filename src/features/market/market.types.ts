@@ -81,8 +81,12 @@ export type MarketCashBox = {
   cardSales: number;
   creditSales: number;
   accountPayments: number;
+  cashPayments?: number;
   expectedCash: number;
 };
+
+// Pago que salio de la caja (pestana Pagos, 18/12/2026): "Coca-Cola $1500".
+export type MarketCashPayment = { id: number; description: string; amount: number; userName: string | null; createdAt: string };
 
 export type MarketPaymentTotals = Record<MarketPaymentMethod, { amount: number; count: number }>;
 
@@ -99,6 +103,7 @@ export type MarketSalesSummary = {
   accountPaymentsAmount?: number;
   byMethod?: MarketPaymentTotals;
   cashBoxes?: MarketCashBox[];
+  cashPayments?: MarketCashPayment[];
 };
 
 // Clientes / cuenta corriente (06/10/2026): venta a credito ligada a un

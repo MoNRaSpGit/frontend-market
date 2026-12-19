@@ -3,6 +3,7 @@ import { clearSession, getToken, notifySessionExpired } from "./market.session";
 import type {
   CartItem,
   MarketAccountEntry,
+  MarketCashPayment,
   MarketAccountHistory,
   MarketAccountPayment,
   MarketClient,
@@ -158,6 +159,21 @@ export async function getSalesSummary(date?: string): Promise<MarketSalesSummary
   const query = date ? `?date=${encodeURIComponent(date)}` : "";
   const response = await authFetch(`/market/sales/summary${query}`, { cache: "no-store" });
   return readJson<MarketSalesSummary>(response);
+}
+
+// Pagos que salen de la caja (18/12/2026). Con el mismo requestId no se anota dos veces.
+export async function createCashPayment(requestId: string, description: string, amount: number): Promise<MarketCashPayment> {
+  const response = await authFetch(`/market/cash-payments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requestId, description, amount })
+  });
+  return (await readJson<{ item: MarketCashPayment }>(response)).item;
+}
+
+export async function listCashPayments(): Promise<MarketCashPayment[]> {
+  const response = await authFetch(`/market/cash-payments`, { cache: "no-store" });
+  return (await readJson<{ items: MarketCashPayment[] }>(response)).items;
 }
 
 // Clientes / cuenta corriente: "Fiar" en vez de "Cobrar".
