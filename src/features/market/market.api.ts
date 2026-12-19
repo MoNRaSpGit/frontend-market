@@ -157,6 +157,16 @@ export async function createSale(items: CartItem[], paymentMethod: MarketPayment
   return readJson<SaleResponse>(response);
 }
 
+// Corregir efectivo <-> POS de una venta ya cobrada (19/12/2026).
+export async function changeSalePayment(saleId: number, paymentMethod: "efectivo" | "tarjeta"): Promise<void> {
+  const response = await authFetch(`/market/sales/${saleId}/payment`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ paymentMethod })
+  });
+  await readJson<{ ok: true }>(response);
+}
+
 // Panel de control: ventas, ganancia estimada y detalle de cada venta del
 // dia. Sin `date` (YYYY-MM-DD), es hoy.
 export async function getSalesSummary(date?: string): Promise<MarketSalesSummary> {

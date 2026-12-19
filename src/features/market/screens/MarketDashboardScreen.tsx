@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { getSalesSummary } from "../market.api";
+import { changeSalePayment, getSalesSummary } from "../market.api";
 import { formatAccountAmount } from "../market.account";
 import type { MarketCashPayment, MarketSalesSummary, MarketSaleMovement } from "../market.types";
 import { printSaleTicketByQz } from "../services/market.qzPrint";
@@ -51,6 +51,25 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
   // mismo camino que ya usa el cobro en Modo Pro (solo QZ, sin el
   // fallback RawBT/WebUSB de la version no-Pro).
   const [reprintingSaleId, setReprintingSaleId] = useState<number | null>(null);
+  // Cambiar medio de pago (19/12/2026): el cliente dijo "efectivo" y termino pagando con POS (o al reves).
+  const [changingSaleId, setChangingSaleId] = useState<number | null>(null);
+
+  async function handleChangePayment(event: React.MouseEvent, sale: MarketSaleMovement) {
+    event.stopPropagation();
+    if (changingSaleId !== null) return;
+    const next = sale.paymentMethod === "efectivo" ? "tarjeta" : "efectivo";
+    setChangingSaleId(sale.id);
+    try {
+      await changeSalePayment(sale.id, next);
+      // Sin tapar la pantalla: se vuelve a leer el resumen (totales, caja y movimientos).
+      setSummary(await getSalesSummary());
+      toast.success(`Venta #${sale.displayNumber}: ahora figura en ${next === "tarjeta" ? "POS" : "Efectivo"}.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo cambiar el medio de pago.");
+    } finally {
+      setChangingSaleId(null);
+    }
+  }
 
   function handleReprint(event: React.MouseEvent, sale: MarketSaleMovement) {
     event.stopPropagation();
@@ -297,6 +316,16 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
                           <div className="market-dashboard-receipt__total">
                             <span>Total</span>
                             <strong>{formatCurrency(sale.totalAmount)}</strong>
+                          </div>
+                          <div className="market-dashboard-pay">
+                            <span>
+                              Pagó con <strong>{sale.paymentMethod === "tarjeta" ? "POS" : sale.paymentMethod === "credito" ? "Cuenta corriente" : "Efectivo"}</strong>
+                            </span>
+                            {sale.paymentMethod === "credito" ? null : (
+                              <button type="button" className="market-dashboard-pay__btn" disabled={changingSaleId !== null} onClick={(event) => void handleChangePayment(event, sale)}>
+                                {changingSaleId === sale.id ? "Cambiando..." : sale.paymentMethod === "efectivo" ? "Cambiar a POS" : "Cambiar a Efectivo"}
+                              </button>
+                            )}
                           </div>
                           <button
                             type="button"
