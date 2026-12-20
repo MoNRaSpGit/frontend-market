@@ -26,14 +26,15 @@ export function ShiftsScreen({
   onShiftsChange: (shifts: MarketShift[]) => void;
 }) {
   const [report, setReport] = useState<MarketShiftReport | null>(null);
-  const [date, setDate] = useState(todayLabel);
+  // "" = hoy segun el servidor (el dia corta a las 4:00, no a medianoche).
+  const [date, setDate] = useState("");
   const [day, setDay] = useState<MarketShiftDay | null>(null);
   const [names, setNames] = useState<string[]>(shifts.map((shift) => shift.name));
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    getShiftsDay(date)
+    getShiftsDay(date || undefined)
       .then((data) => {
         if (!cancelled) setDay(data);
       })
@@ -71,7 +72,7 @@ export function ShiftsScreen({
       {report ? <CloseReportModal report={report} storeName={storeName} onClose={() => setReport(null)} /> : null}
       <div className="market-dashboard-section-header">
         <h2 className="market-dashboard-section-title">Cierre de caja</h2>
-        <input type="date" value={date} max={todayLabel()} onChange={(event) => event.target.value && setDate(event.target.value)} />
+        <input type="date" value={date || day?.date || todayLabel()} max={todayLabel()} onChange={(event) => event.target.value && setDate(event.target.value)} />
       </div>
 
       {!day ? (
@@ -115,7 +116,12 @@ export function ShiftsScreen({
                     <dt>Debería haber</dt>
                     <dd>{formatAccountAmount(isOpen ? session.liveExpected : (session.expectedCash ?? session.liveExpected))}</dd>
                   </div>
-                  {isOpen ? null : (
+                  {isOpen ? null : session.countedCash === null ? (
+                    <div className="market-cash-card__strong">
+                      <dt>Cierre</dt>
+                      <dd>Automático (4:00), sin contar</dd>
+                    </div>
+                  ) : (
                     <>
                       <div className="market-cash-card__strong">
                         <dt>Contó</dt>
