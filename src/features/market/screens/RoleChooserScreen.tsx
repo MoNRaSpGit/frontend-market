@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { TakeoverConfirm } from "../components/TakeoverConfirm";
 import { TenantLogo } from "../components/TenantLogo";
+import { SessionInUseError } from "../market.api";
 import type { MarketDevice } from "../market.session";
 
 // "¿Cómo querés entrar?" (18/12/2026, pedido explicito). Se muestra al entrar el administrador (ya
@@ -15,23 +17,25 @@ export function RoleChooserScreen({
 }: {
   device: MarketDevice;
   adminSessionActive: boolean;
-  onOperator: () => Promise<void>;
+  onOperator: (force: boolean) => Promise<void>;
   onAdmin: () => void;
-  onAdminWithPassword: (password: string) => Promise<void>;
+  onAdminWithPassword: (password: string, force: boolean) => Promise<void>;
   onSwitchUser: () => void;
 }) {
   const [askPassword, setAskPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [takeover, setTakeover] = useState<{ message: string; enter: () => Promise<void> } | null>(null);
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: (force: boolean) => Promise<void>, force = false) {
     setIsLoading(true);
     setError("");
     try {
-      await action();
+      await action(force);
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "No se pudo entrar.");
+      if (actionError instanceof SessionInUseError) setTakeover({ message: actionError.message, enter: () => run(action, true) });
+      else setError(actionError instanceof Error ? actionError.message : "No se pudo entrar.");
     } finally {
       setIsLoading(false);
     }
@@ -45,7 +49,7 @@ export function RoleChooserScreen({
   function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!password) return;
-    void run(() => onAdminWithPassword(password));
+    void run((force) => onAdminWithPassword(password, force));
   }
 
   return (
@@ -56,7 +60,17 @@ export function RoleChooserScreen({
         </div>
         <h1>¿Cómo querés entrar?</h1>
 
-        {askPassword ? (
+        {takeover ? (
+          <TakeoverConfirm
+            message={takeover.message}
+            isLoading={isLoading}
+            onConfirm={() => {
+              setTakeover(null);
+              void takeover.enter();
+            }}
+            onCancel={() => setTakeover(null)}
+          />
+        ) : askPassword ? (
           <form className="market-chooser__password" onSubmit={handlePasswordSubmit}>
             <label className="market-modal-field">
               <span>Contraseña del administrador</span>

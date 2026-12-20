@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { changeSalePayment, getSalesSummary } from "../market.api";
+import { cancelSale, changeSalePayment, getSalesSummary } from "../market.api";
 import { formatAccountAmount } from "../market.account";
 import type { MarketCashPayment, MarketSalesSummary, MarketSaleMovement } from "../market.types";
 import { printSaleTicketByQz } from "../services/market.qzPrint";
@@ -36,7 +36,7 @@ const MOVEMENTS_PREVIEW_COUNT = 5;
 
 // hideAccountPayments (15/12/2026): el Panel de control del Mostrador no
 // muestra cobros de cuentas (pedido explicito); el del Pro si.
-export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAccountPayments?: boolean }) {
+export function MarketDashboardScreen({ hideAccountPayments = false, isAdmin = false }: { hideAccountPayments?: boolean; isAdmin?: boolean }) {
   const [summary, setSummary] = useState<MarketSalesSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -53,6 +53,25 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
   const [reprintingSaleId, setReprintingSaleId] = useState<number | null>(null);
   // Cambiar medio de pago (19/12/2026): el cliente dijo "efectivo" y termino pagando con POS (o al reves).
   const [changingSaleId, setChangingSaleId] = useState<number | null>(null);
+
+  // Eliminar una venta mal hecha (20/12/2026): solo el administrador, con confirmacion.
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [deletingSaleId, setDeletingSaleId] = useState<number | null>(null);
+
+  async function handleDelete(sale: MarketSaleMovement) {
+    if (deletingSaleId !== null) return;
+    setDeletingSaleId(sale.id);
+    try {
+      await cancelSale(sale.id);
+      setSummary(await getSalesSummary());
+      toast.success(`Venta #${sale.displayNumber} eliminada.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo eliminar la venta.");
+    } finally {
+      setDeletingSaleId(null);
+      setConfirmDeleteId(null);
+    }
+  }
 
   async function handleChangePayment(event: React.MouseEvent, sale: MarketSaleMovement) {
     event.stopPropagation();
@@ -335,6 +354,31 @@ export function MarketDashboardScreen({ hideAccountPayments = false }: { hideAcc
                           >
                             {reprintingSaleId === sale.id ? "Imprimiendo..." : "Reimprimir"}
                           </button>
+                          {!isAdmin ? null : confirmDeleteId === sale.id ? (
+                            <div className="market-dashboard-delete" onClick={(event) => event.stopPropagation()}>
+                              <p>
+                                ¿Eliminar la venta #{sale.displayNumber} de {formatCurrency(sale.totalAmount)}?
+                                {sale.paymentMethod === "credito" ? " Se saca de la cuenta del cliente." : ""}
+                              </p>
+                              <button type="button" className="market-dashboard-delete__yes" disabled={deletingSaleId !== null} onClick={() => void handleDelete(sale)}>
+                                {deletingSaleId === sale.id ? "Eliminando..." : "Sí, eliminar"}
+                              </button>
+                              <button type="button" className="market-dashboard-delete__no" disabled={deletingSaleId !== null} onClick={() => setConfirmDeleteId(null)}>
+                                Cancelar
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="market-dashboard-delete-btn"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setConfirmDeleteId(sale.id);
+                              }}
+                            >
+                              Eliminar venta
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <p className="market-dashboard-movement__items">

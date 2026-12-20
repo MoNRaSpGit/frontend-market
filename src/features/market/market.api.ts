@@ -56,8 +56,9 @@ export function authFetch(path: string, init: RequestInit = {}): Promise<Respons
 
 async function readJson<T>(response: Response): Promise<T> {
   if (response.status === 401 && getToken()) {
+    const data = (await response.clone().json().catch(() => null)) as { message?: string } | null;
     clearSession();
-    notifySessionExpired();
+    notifySessionExpired(data?.message);
   }
   if (!response.ok) {
     if (response.status === 404 && response.url.includes("/products/barcode/")) {
@@ -270,29 +271,55 @@ export async function getAccountHistory(): Promise<MarketAccountHistory> {
 
 // ---- Sesion ----
 
-export async function loginRequest(username: string, password: string): Promise<{ token: string; user: MarketUser }> {
-  const response = await fetch(`${API_BASE_URL}/market/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password })
-  });
+// Una sola sesion por usuario (20/12/2026): 409 al entrar = hay alguien usandola; con force se lo saca.
+export class SessionInUseError extends Error {}
+
+async function postLogin(path: string, body: Record<string, unknown>): Promise<{ token: string; user: MarketUser }> {
+  const response = await fetch(`${API_BASE_URL}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (response.status === 409) {
+    const data = (await response.json().catch(() => null)) as { message?: string } | null;
+    throw new SessionInUseError(data?.message ?? "Este usuario ya está adentro en otro equipo.");
+  }
   return readJson<{ token: string; user: MarketUser }>(response);
 }
+
+// "force" solo viaja cuando es true (asi el pedido normal no cambia).
+const withForce = (force: boolean) => (force ? { force: true } : {});
+
+export function loginRequest(username: string, password: string, force = false) {
+  return postLogin("/market/auth/login", { username, password, ...withForce(force) });
+}
+
+export function operatorLoginRequest(deviceKey: string, force = false) {
+  return postLogin("/market/auth/operator", { deviceKey, ...withForce(force) });
+}
+
+export function deviceAdminLoginRequest(deviceKey: string, password: string, force = false) {
+  return postLogin("/market/auth/device-admin", { deviceKey, password, ...withForce(force) });
+}
+
+// Aviso de "sigo abierto". Si otro entro con este usuario, el servidor contesta 401 y se sale.
+export async function pingSession(): Promise<void> {
+  const token = getToken();
+  if (!token) return;
+  const response = await fetch(`${API_BASE_URL}/market/session/ping`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  // Solo si la sesion sigue siendo la misma (pudo cambiar mientras tanto en este equipo).
+  if (response.status === 401 && getToken() === token) {
+    const data = (await response.json().catch(() => null)) as { message?: string } | null;
+    clearSession();
+    notifySessionExpired(data?.message);
+  }
+}
+
+export async function cancelSale(saleId: number): Promise<void> {
+  await readJson<{ ok: boolean }>(await authFetch(`/market/sales/${saleId}`, { method: "DELETE" }));
+}
+
 
 // Equipo vinculado: el administrador (con su sesion) pide la llave del equipo...
 export async function linkDeviceRequest(): Promise<string> {
   const response = await authFetch("/market/auth/device", { method: "POST" });
   return (await readJson<{ deviceKey: string }>(response)).deviceKey;
-}
-
-// ...y con esa llave el equipo abre sesion de operario sin clave.
-export async function operatorLoginRequest(deviceKey: string): Promise<{ token: string; user: MarketUser }> {
-  const response = await fetch(`${API_BASE_URL}/market/auth/operator`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ deviceKey })
-  });
-  return readJson<{ token: string; user: MarketUser }>(response);
 }
 
 // Cierra una sesion puntual (la del administrador, al pasar a operario).

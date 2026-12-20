@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { loginRequest } from "../market.api";
+import { TakeoverConfirm } from "../components/TakeoverConfirm";
+import { loginRequest, SessionInUseError } from "../market.api";
 import { saveSession } from "../market.session";
 import type { MarketUser } from "../market.types";
 
@@ -10,21 +11,28 @@ export function LoginScreen({ onLogin }: { onLogin: (user: MarketUser) => void }
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [inUseMessage, setInUseMessage] = useState("");
+
+  async function enter(force: boolean) {
+    setIsLoading(true);
+    setError("");
+    setInUseMessage("");
+    try {
+      const result = await loginRequest(username.trim(), password, force);
+      saveSession(result.token, result.user);
+      onLogin(result.user);
+    } catch (loginError) {
+      if (loginError instanceof SessionInUseError) setInUseMessage(loginError.message);
+      else setError(loginError instanceof Error ? loginError.message : "No se pudo iniciar sesión.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!username.trim() || !password) return;
-    setIsLoading(true);
-    setError("");
-    try {
-      const result = await loginRequest(username.trim(), password);
-      saveSession(result.token, result.user);
-      onLogin(result.user);
-    } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : "No se pudo iniciar sesión.");
-    } finally {
-      setIsLoading(false);
-    }
+    await enter(false);
   }
 
   return (
@@ -46,9 +54,13 @@ export function LoginScreen({ onLogin }: { onLogin: (user: MarketUser) => void }
 
         {error ? <p className="market-scanner-status market-scanner-status--error">{error}</p> : null}
 
-        <button type="submit" className="market-button market-button--primary market-button--big" disabled={isLoading}>
-          {isLoading ? "Entrando..." : "Entrar"}
-        </button>
+        {inUseMessage ? (
+          <TakeoverConfirm message={inUseMessage} isLoading={isLoading} onConfirm={() => void enter(true)} onCancel={() => setInUseMessage("")} />
+        ) : (
+          <button type="submit" className="market-button market-button--primary market-button--big" disabled={isLoading}>
+            {isLoading ? "Entrando..." : "Entrar"}
+          </button>
+        )}
       </form>
     </main>
   );

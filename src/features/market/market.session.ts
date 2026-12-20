@@ -43,13 +43,14 @@ export function clearSession(): void {
   }
 }
 
-export function notifySessionExpired(): void {
-  window.dispatchEvent(new Event(EXPIRED_EVENT));
+export function notifySessionExpired(message?: string): void {
+  window.dispatchEvent(new CustomEvent(EXPIRED_EVENT, { detail: message }));
 }
 
-export function onSessionExpired(handler: () => void): () => void {
-  window.addEventListener(EXPIRED_EVENT, handler);
-  return () => window.removeEventListener(EXPIRED_EVENT, handler);
+export function onSessionExpired(handler: (message?: string) => void): () => void {
+  const listener = (event: Event) => handler((event as CustomEvent<string | undefined>).detail);
+  window.addEventListener(EXPIRED_EVENT, listener);
+  return () => window.removeEventListener(EXPIRED_EVENT, listener);
 }
 
 // ---- Equipo vinculado (18/12/2026) ----

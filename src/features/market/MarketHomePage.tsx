@@ -398,7 +398,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       ) : activeTopTab === "stock" ? (
         <StockScreen tenantSlug={user.tenantSlug} />
       ) : activeTopTab === "panel" ? (
-        <MarketDashboardScreen />
+        <MarketDashboardScreen isAdmin={user.role === "admin"} />
       ) : activeTopTab === "pagos" ? (
         <PagosScreen />
       ) : activeTopTab === "puntos" ? (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { getMe, linkDeviceRequest, loginRequest, logoutRequest, logoutToken, operatorLoginRequest } from "./features/market/market.api";
+import { deviceAdminLoginRequest, getMe, linkDeviceRequest, logoutRequest, logoutToken, operatorLoginRequest, pingSession } from "./features/market/market.api";
 import {
   clearAdminLive,
   clearDevice,
@@ -27,6 +27,9 @@ const forcedRelogin = consumeForceRelogin();
 if (forcedRelogin?.token) void logoutToken(forcedRelogin.token).catch(() => undefined);
 
 type Me = { user: MarketUser; shifts: MarketShift[]; currentShift: MarketShiftSession | null };
+
+// Cada cuanto la app avisa que sigue abierta (y se entera si otro equipo entro con su usuario).
+const PING_MS = 30000;
 
 // Entrada de Logic Lab Market.
 // - Sin equipo vinculado: usuario y contraseña. Si entra un ADMINISTRADOR, el equipo queda vinculado
@@ -71,7 +74,31 @@ export function App() {
     })();
   }, [loadMe]);
 
-  useEffect(() => onSessionExpired(() => setMe(null)), []);
+  useEffect(
+    () =>
+      onSessionExpired((message) => {
+        clearAdminLive();
+        setShowChooser(false);
+        setMe(null);
+        if (message?.includes("otro equipo")) toast.warn(message, { toastId: "session-replaced", autoClose: false });
+      }),
+    []
+  );
+
+  const isLoggedIn = me !== null;
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const ping = () => void pingSession().catch(() => undefined); // sin internet: se reintenta despues
+    const onVisible = () => {
+      if (document.visibilityState === "visible") ping();
+    };
+    const timer = window.setInterval(ping, PING_MS);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [isLoggedIn]);
 
   const handleLogout = useCallback(async () => {
     await logoutRequest();
@@ -103,11 +130,11 @@ export function App() {
     setShowChooser(linked !== null);
   }
 
-  async function handleOperator() {
+  async function handleOperator(force: boolean) {
     if (!device) return;
     const previousToken = getToken();
     try {
-      const result = await operatorLoginRequest(device.deviceKey);
+      const result = await operatorLoginRequest(device.deviceKey, force);
       saveSession(result.token, result.user);
       if (previousToken) await logoutToken(previousToken); // se cierra la sesion del administrador
     } catch (error) {
@@ -123,13 +150,10 @@ export function App() {
     await loadMe();
   }
 
-  async function handleAdminWithPassword(password: string) {
+  // La clave dice cual de los administradores del comercio es.
+  async function handleAdminWithPassword(password: string, force: boolean) {
     if (!device) return;
-    const result = await loginRequest(device.adminUsername, password);
-    if (result.user.role !== "admin") {
-      await logoutToken(result.token);
-      throw new Error("Ese usuario no es administrador.");
-    }
+    const result = await deviceAdminLoginRequest(device.deviceKey, password, force);
     saveSession(result.token, result.user);
     markAdminLive();
     setShowChooser(false);
