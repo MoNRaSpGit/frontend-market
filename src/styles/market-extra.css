@@ -203,9 +203,9 @@
 .update-banner strong { font-size: 1rem; }
 .update-banner__button { flex: none; border: 0; border-radius: 12px; padding: 12px 20px; background: #22c55e; color: #052e16; font-weight: 800; font-size: 1rem; cursor: pointer; }
 .update-banner__button:active { transform: scale(0.97); }
-.update-overlay { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0f172a; color: #fff; }
+.update-overlay { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; padding: 24px; background: #000; color: #fff; }
 .update-overlay-card { width: min(380px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
-.update-overlay-card img { width: 72px; height: 72px; border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.4); }
+.update-overlay-card img { width: auto; height: min(52vh, 420px); max-width: 100%; border-radius: 12px; }
 .update-overlay-card strong { font-size: 1.25rem; }
 .update-overlay-card span { font-variant-numeric: tabular-nums; opacity: 0.85; }
 .update-progress { width: 100%; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
