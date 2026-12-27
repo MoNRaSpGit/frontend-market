@@ -110,11 +110,10 @@ export function App() {
 
   // Entro alguien con usuario y contraseña.
   async function handleLogin(user: MarketUser) {
-    if (user.role !== "admin") {
-      await loadMe();
-      return;
-    }
-    markAdminLive();
+    const isAdmin = user.role === "admin";
+    // Administrador: entro con SU clave, queda adentro. Operario (usuario de ENTRADA del comercio, 27/12/2026):
+    // la clave solo abre la puerta; despues elige Operario (sin clave) o Administrador (pide la clave del administrador).
+    if (isAdmin) markAdminLive();
     let linked: MarketDevice | null = getDevice();
     if (!linked || linked.tenantSlug !== user.tenantSlug) {
       try {
@@ -123,7 +122,7 @@ export function App() {
         saveDevice(linked);
         setDevice(linked);
       } catch {
-        linked = null; // sin vincular: entra como administrador directo
+        linked = null; // sin vincular: entra directo con su rol
       }
     }
     await loadMe();
@@ -132,6 +131,11 @@ export function App() {
 
   async function handleOperator(force: boolean) {
     if (!device) return;
+    // Ya entro como operario con la clave de entrada: seguir, sin abrir otra sesion.
+    if (me?.user.role === "operario") {
+      setShowChooser(false);
+      return;
+    }
     const previousToken = getToken();
     try {
       const result = await operatorLoginRequest(device.deviceKey, force);
@@ -153,8 +157,10 @@ export function App() {
   // La clave dice cual de los administradores del comercio es.
   async function handleAdminWithPassword(password: string, force: boolean) {
     if (!device) return;
+    const previousToken = getToken();
     const result = await deviceAdminLoginRequest(device.deviceKey, password, force);
     saveSession(result.token, result.user);
+    if (previousToken && me?.user.role === "operario") await logoutToken(previousToken); // se cierra la sesion de entrada (operario)
     markAdminLive();
     setShowChooser(false);
     await loadMe();
