@@ -89,6 +89,19 @@ export async function findProductByBarcode(barcode: string): Promise<ProductResp
   return { item: mapProduct(raw.item) };
 }
 
+// Nombre sugerido de la base general para un codigo que este comercio no tiene (28/12/2026). null = no lo conoce
+// o fallo (en ese caso se sigue como siempre: la persona escribe el nombre).
+export async function fetchSuggestedName(barcode: string): Promise<string | null> {
+  try {
+    const response = await authFetch(`/market/products/suggest/${encodeURIComponent(normalizeBarcode(barcode))}`, { cache: "no-store" });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { name?: string | null };
+    return typeof data.name === "string" && data.name.trim() ? data.name.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createProduct(barcode: string, name: string, price: number, stock = 0): Promise<ProductResponse> {
   const response = await authFetch(`/market/products`, {
     method: "POST",
