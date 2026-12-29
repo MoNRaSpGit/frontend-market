@@ -28,22 +28,6 @@ function formatCurrency(amount: number) {
   }).format(amount);
 }
 
-function ProductThumb({ name, imageUrl }: { name: string; imageUrl: string | null }) {
-  if (imageUrl) {
-    return (
-      <div className="market-thumb-frame">
-        <img src={imageUrl} alt={name} loading="lazy" className="market-thumb" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="market-thumb-frame market-thumb-placeholder">
-      <span>IMG</span>
-    </div>
-  );
-}
-
 function EditItemModal({
   item,
   onClose,
@@ -227,11 +211,9 @@ export function ScannerCart({
               return (
                 <tr key={item.productId} className={isLatest ? "is-latest" : ""}>
                   <td className="market-cart-table__product">
-                    <ProductThumb name={item.name} imageUrl={item.imageUrl} />
-                    <div>
-                      <div className="market-product-name">{item.name}</div>
-                      <div className="market-price-badge">{formatCurrency(item.price)}</div>
-                    </div>
+                    {/* Sin miniatura (29/12/2026): el cuadradito "IMG" ocupaba lugar y en tablet empujaba el Total y la X fuera de pantalla. */}
+                    <div className="market-product-name" title={item.name}>{item.name}</div>
+                    <div className="market-price-badge">{formatCurrency(item.price)}</div>
                   </td>
                   <td className="text-center">
                     <button type="button" className="market-edit-btn" onClick={() => onSetEditingProductId(item.productId)}>
