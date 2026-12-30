@@ -104,6 +104,18 @@ export type MarketSalesSummary = {
   byMethod?: MarketPaymentTotals;
   cashBoxes?: MarketCashBox[];
   cashPayments?: MarketCashPayment[];
+  shiftClosures?: MarketShiftClosure[];
+};
+
+// Cierre de caja como movimiento del Panel (30/12/2026).
+export type MarketShiftClosure = {
+  sessionId: number;
+  shiftName: string;
+  userName: string;
+  closedAt: string;
+  expectedCash: number;
+  countedCash: number | null;
+  difference: number | null;
 };
 
 // Clientes / cuenta corriente (06/10/2026): venta a credito ligada a un

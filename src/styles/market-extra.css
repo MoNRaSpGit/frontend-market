@@ -284,3 +284,12 @@
 .market-dashboard-delete__yes, .market-dashboard-delete__no { min-height: 42px; padding: 0 20px; border-radius: 10px; font-weight: 800; cursor: pointer; }
 .market-dashboard-delete__yes { border: 2px solid #dc2626; background: #dc2626; color: #fff; }
 .market-dashboard-delete__no { border: 2px solid #94a3b8; background: #fff; color: #334155; }
+
+/* Cierre de turno con la cuenta hecha y cierre como movimiento del Panel (30/12/2026). */
+.market-close-shift { max-width: 460px; max-height: 94vh; overflow-y: auto; }
+.market-close-shift__preview { overflow: visible; margin-bottom: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.market-close-shift__diff { margin: -4px 0 12px; padding: 10px 14px; border-radius: 12px; text-align: center; font-weight: 800; }
+.market-close-shift__diff.is-ok { background: #dcfce7; color: #166534; }
+.market-close-shift__diff.is-off { background: #fef3c7; color: #92400e; }
+.market-dashboard-movement--closure { border-left: 6px solid #0f172a; }
+.market-dashboard-movement__badge--closure { background: #0f172a; color: #fff; }

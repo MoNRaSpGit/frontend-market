@@ -27,6 +27,38 @@ function when(isoDate: string) {
   });
 }
 
+// La cuenta de la caja y lo vendido: lo que ve el operario ANTES de cerrar (30/12/2026) y lo primero del ticket.
+export function buildCashRows(report: MarketShiftReport): CloseRow[] {
+  const total = Math.round((report.cash.total + report.card.total + report.credit.total) * 100) / 100;
+  const row = (label: string, value: string, strong = false): CloseRow => ({ kind: "row", label, value, strong });
+  return [
+    { kind: "section", text: "EFECTIVO EN CAJA" },
+    row("Caja inicial", money(report.session.openingCash)),
+    row(`+ Ventas en efectivo (${report.cash.count})`, money(report.cash.total)),
+    row("+ Cobros de cuentas", money(report.accountPaymentsTotal)),
+    row("- Pagos de la caja", money(report.cashPaymentsTotal)),
+    row("TIENE QUE HABER", money(report.expectedCash), true),
+    ...countedRows(report),
+    { kind: "divider" },
+    { kind: "section", text: "VENTAS DEL TURNO" },
+    row(`Efectivo (${report.cash.count})`, money(report.cash.total)),
+    row(`POS (${report.card.count})`, money(report.card.total)),
+    row(`Cuenta corriente (${report.credit.count})`, money(report.credit.total)),
+    row(`TOTAL VENDIDO (${report.cash.count + report.card.count + report.credit.count})`, money(total), true)
+  ];
+}
+
+function countedRows({ session }: MarketShiftReport): CloseRow[] {
+  if (session.closedAt === null || session.countedCash === null) return [];
+  const diff = session.difference ?? 0;
+  return [
+    { kind: "row", label: "CONTADO", value: money(session.countedCash), strong: true },
+    diff === 0
+      ? { kind: "row", label: "CAJA JUSTA", value: "OK", strong: true }
+      : { kind: "row", label: diff > 0 ? "SOBRAN" : "FALTAN", value: money(Math.abs(diff)), strong: true }
+  ];
+}
+
 export function buildCloseRows(report: MarketShiftReport, storeName: string): CloseRow[] {
   const { session } = report;
   const isOpen = session.closedAt === null;
@@ -40,25 +72,7 @@ export function buildCloseRows(report: MarketShiftReport, storeName: string): Cl
   row("Abrió", when(session.openedAt));
   if (session.closedAt) row("Cerró", when(session.closedAt));
 
-  section("EFECTIVO EN CAJA");
-  row("Caja inicial", money(session.openingCash));
-  row(`+ Ventas en efectivo (${report.cash.count})`, money(report.cash.total));
-  row("+ Cobros de cuentas", money(report.accountPaymentsTotal));
-  row("- Pagos de la caja", money(report.cashPaymentsTotal));
-  row("DEBERÍA HABER", money(report.expectedCash), true);
-  if (!isOpen && session.countedCash !== null) {
-    row("CONTADO", money(session.countedCash), true);
-    const diff = session.difference ?? 0;
-    if (diff === 0) row("CAJA JUSTA", "OK", true);
-    else row(diff > 0 ? "SOBRAN" : "FALTAN", money(Math.abs(diff)), true);
-  }
-
-  section("VENTAS DEL TURNO");
-  row(`Efectivo (${report.cash.count})`, money(report.cash.total));
-  row(`POS (${report.card.count})`, money(report.card.total));
-  row(`Cuenta corriente (${report.credit.count})`, money(report.credit.total));
-  const total = Math.round((report.cash.total + report.card.total + report.credit.total) * 100) / 100;
-  row(`TOTAL VENDIDO (${report.cash.count + report.card.count + report.credit.count})`, money(total), true);
+  rows.push({ kind: "divider" }, ...buildCashRows(report));
 
   if (report.cashPayments.length) {
     section("PAGOS DE LA CAJA");

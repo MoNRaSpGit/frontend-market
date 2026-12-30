@@ -390,7 +390,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       </header>
 
       {isClosingShift && currentShift ? (
-        <CloseShiftModal shiftName={currentShift.shiftName} storeName={user.tenantName} onCancel={() => setIsClosingShift(false)} onClosed={onLogout} />
+        <CloseShiftModal sessionId={currentShift.id} shiftName={currentShift.shiftName} storeName={user.tenantName} onCancel={() => setIsClosingShift(false)} onClosed={onLogout} />
       ) : null}
 
       {activeTopTab === "clientes" ? (
@@ -398,7 +398,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       ) : activeTopTab === "stock" ? (
         <StockScreen tenantSlug={user.tenantSlug} />
       ) : activeTopTab === "panel" ? (
-        <MarketDashboardScreen isAdmin={user.role === "admin"} />
+        <MarketDashboardScreen storeName={user.tenantName} isAdmin={user.role === "admin"} />
       ) : activeTopTab === "pagos" ? (
         <PagosScreen />
       ) : activeTopTab === "puntos" ? (

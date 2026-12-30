@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { cancelSale, changeSalePayment, getSalesSummary } from "../market.api";
+import { cancelSale, changeSalePayment, getSalesSummary, getShiftReport } from "../market.api";
 import { formatAccountAmount } from "../market.account";
-import type { MarketCashPayment, MarketSalesSummary, MarketSaleMovement } from "../market.types";
+import type { MarketCashPayment, MarketSalesSummary, MarketSaleMovement, MarketShiftClosure, MarketShiftReport } from "../market.types";
+import { CloseRows } from "../components/CloseRows";
+import { buildCloseRows, printCloseTicket } from "../services/market.closeTicket";
 import { printSaleTicketByQz } from "../services/market.qzPrint";
 
 // "Panel de control" -- Modo Pro (24/09/2026, pedido explicito): "las
@@ -36,7 +38,7 @@ const MOVEMENTS_PREVIEW_COUNT = 5;
 
 // hideAccountPayments (15/12/2026): el Panel de control del Mostrador no
 // muestra cobros de cuentas (pedido explicito); el del Pro si.
-export function MarketDashboardScreen({ hideAccountPayments = false, isAdmin = false }: { hideAccountPayments?: boolean; isAdmin?: boolean }) {
+export function MarketDashboardScreen({ hideAccountPayments = false, isAdmin = false, storeName }: { hideAccountPayments?: boolean; isAdmin?: boolean; storeName: string }) {
   const [summary, setSummary] = useState<MarketSalesSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -176,22 +178,16 @@ export function MarketDashboardScreen({ hideAccountPayments = false, isAdmin = f
               <strong className="market-dashboard-stat__value">{formatCurrency(summary.totalAmount)}</strong>
               <span className="market-dashboard-stat__hint">{summary.salesCount} venta(s)</span>
             </div>
-            <div className="market-dashboard-stat market-dashboard-stat--profit">
-              <span className="market-dashboard-stat__label">
-                {summary.profitAmount === null || summary.profitMarginRatio === null ? "Ganancia" : `Ganancia (${Math.round(summary.profitMarginRatio * 100)}%)`}
-              </span>
-              {summary.profitAmount === null ? (
-                <>
-                  <strong className="market-dashboard-stat__value" aria-label="Oculto">•••</strong>
-                  <span className="market-dashboard-stat__hint">Solo la ve el administrador</span>
-                </>
-              ) : (
-                <>
-                  <strong className="market-dashboard-stat__value">{formatCurrency(summary.profitAmount)}</strong>
-                  <span className="market-dashboard-stat__hint">Estimada</span>
-                </>
-              )}
-            </div>
+            {/* Operario: la cajita queda vacia (el servidor no le manda la ganancia), para no desarmar la grilla. */}
+            {summary.profitAmount === null ? (
+              <div className="market-dashboard-stat" aria-hidden="true" />
+            ) : (
+              <div className="market-dashboard-stat market-dashboard-stat--profit">
+                <span className="market-dashboard-stat__label">Ganancia ({Math.round((summary.profitMarginRatio ?? 0) * 100)}%)</span>
+                <strong className="market-dashboard-stat__value">{formatCurrency(summary.profitAmount)}</strong>
+                <span className="market-dashboard-stat__hint">Estimada</span>
+              </div>
+            )}
             <div className="market-dashboard-stat">
               <span className="market-dashboard-stat__label">Caja inicial</span>
               <strong className="market-dashboard-stat__value">{hasBox ? formatCurrency(openingCash) : "—"}</strong>
@@ -258,10 +254,12 @@ export function MarketDashboardScreen({ hideAccountPayments = false, isAdmin = f
         // la mas reciente primero, igual que en Joker -- asi el recorte
         // de 5 muestra lo que acaba de pasar, no lo mas viejo del dia.
         // 18/12/2026: los pagos (pestaña Pagos) van mezclados con las ventas, por hora, con franja roja.
-        type Movement = { kind: "sale"; at: string; sale: MarketSaleMovement } | { kind: "payment"; at: string; payment: MarketCashPayment };
+        type Movement = { kind: "sale"; at: string; sale: MarketSaleMovement } | { kind: "payment"; at: string; payment: MarketCashPayment } | { kind: "closure"; at: string; closure: MarketShiftClosure };
         const recentFirst: Movement[] = [
           ...summary.sales.map((sale) => ({ kind: "sale" as const, at: sale.createdAt, sale })),
-          ...(summary.cashPayments ?? []).map((payment) => ({ kind: "payment" as const, at: payment.createdAt, payment }))
+          ...(summary.cashPayments ?? []).map((payment) => ({ kind: "payment" as const, at: payment.createdAt, payment })),
+          // Cierres de caja (30/12/2026): un movimiento mas; al tocarlo se ve todo el detalle.
+          ...(summary.shiftClosures ?? []).map((closure) => ({ kind: "closure" as const, at: closure.closedAt, closure }))
         ].sort((a, b) => b.at.localeCompare(a.at));
         const hasHiddenMovements = recentFirst.length > MOVEMENTS_PREVIEW_COUNT;
         const visibleMovements = showAllMovements ? recentFirst : recentFirst.slice(0, MOVEMENTS_PREVIEW_COUNT);
@@ -293,6 +291,7 @@ export function MarketDashboardScreen({ hideAccountPayments = false, isAdmin = f
                       </li>
                     );
                   }
+                  if (movement.kind === "closure") return <ClosureMovement key={"cierre-" + movement.closure.sessionId} closure={movement.closure} storeName={storeName} />;
                   const sale = movement.sale;
                   const isExpanded = expandedSaleIds.has(sale.id);
                   return (
@@ -398,5 +397,73 @@ export function MarketDashboardScreen({ hideAccountPayments = false, isAdmin = f
         );
       })()}
     </div>
+  );
+}
+
+// Cierre de caja en los Movimientos: resumen en una linea y, al tocarlo, el mismo detalle del ticket.
+function ClosureMovement({ closure, storeName }: { closure: MarketShiftClosure; storeName: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [report, setReport] = useState<MarketShiftReport | null>(null);
+  const [isPrinting, setIsPrinting] = useState(false);
+  const { countedCash, difference } = closure;
+  const result = countedCash === null ? "Sin conteo" : !difference ? "Caja justa" : `${difference > 0 ? "Sobran" : "Faltan"} ${formatCurrency(Math.abs(difference))}`;
+
+  function toggle() {
+    setIsOpen((current) => !current);
+    if (isOpen || report) return;
+    getShiftReport(closure.sessionId)
+      .then(setReport)
+      .catch((error) => {
+        setIsOpen(false);
+        toast.error(error instanceof Error ? error.message : "No se pudo traer el cierre.");
+      });
+  }
+
+  async function reprint(event: React.MouseEvent) {
+    event.stopPropagation();
+    if (!report) return;
+    setIsPrinting(true);
+    try {
+      await printCloseTicket(buildCloseRows(report, storeName));
+    } catch (error) {
+      toast.error(error instanceof Error ? `No se pudo imprimir: ${error.message}` : "No se pudo imprimir el ticket.");
+    } finally {
+      setIsPrinting(false);
+    }
+  }
+
+  return (
+    <li
+      className={`market-dashboard-movement market-dashboard-movement--closure${isOpen ? " is-expanded" : ""}`}
+      role="button"
+      tabIndex={0}
+      aria-expanded={isOpen}
+      onClick={toggle}
+      onKeyDown={(event) => {
+        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          toggle();
+        }
+      }}
+    >
+      <div className="market-dashboard-movement__header">
+        <span className={isOpen ? "market-dashboard-movement__chevron is-open" : "market-dashboard-movement__chevron"}>›</span>
+        <span className="market-dashboard-movement__badge market-dashboard-movement__badge--closure">Cierre de caja</span>
+        <span className="market-dashboard-movement__time">{formatTime(closure.closedAt)}</span>
+        <strong className="market-dashboard-movement__total">{formatCurrency(countedCash ?? closure.expectedCash)}</strong>
+      </div>
+      {isOpen ? (
+        <div className="market-dashboard-receipt">
+          <div className="market-close-report__paper">{report ? <CloseRows rows={buildCloseRows(report, storeName)} /> : <p>Cargando...</p>}</div>
+          <button type="button" className="market-dashboard-reprint-btn" disabled={!report || isPrinting} onClick={(event) => void reprint(event)}>
+            {isPrinting ? "Imprimiendo..." : "Reimprimir"}
+          </button>
+        </div>
+      ) : (
+        <p className="market-dashboard-movement__items">
+          {closure.shiftName} · {result}
+        </p>
+      )}
+    </li>
   );
 }

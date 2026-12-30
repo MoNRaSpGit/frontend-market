@@ -1,19 +1,20 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { buildCloseRows, printCloseTicket } from "../services/market.closeTicket";
 import type { MarketShiftReport } from "../market.types";
+import { CloseRows } from "./CloseRows";
 
-// El ticket de cierre en pantalla, con la opcion de imprimirlo. Recien cerrado el turno, al
-// imprimir se sale ("exitAfterPrint"); desde Turnos y caja solo se reimprime.
+// El ticket de cierre en pantalla. Recien cerrado el turno se imprime SOLO ("printOnOpen", 30/12/2026) y
+// queda a la vista por si hay que sacarlo de nuevo; desde Turnos y caja o el Panel solo se reimprime.
 export function CloseReportModal({
   report,
   storeName,
-  exitAfterPrint,
+  printOnOpen,
   onClose
 }: {
   report: MarketShiftReport;
   storeName: string;
-  exitAfterPrint?: boolean;
+  printOnOpen?: boolean;
   onClose: () => void;
 }) {
   const [isPrinting, setIsPrinting] = useState(false);
@@ -23,7 +24,6 @@ export function CloseReportModal({
     setIsPrinting(true);
     try {
       await printCloseTicket(rows);
-      if (exitAfterPrint) onClose();
     } catch (printError) {
       toast.error(printError instanceof Error ? `No se pudo imprimir: ${printError.message}` : "No se pudo imprimir el ticket.");
     } finally {
@@ -31,33 +31,26 @@ export function CloseReportModal({
     }
   }
 
+  const printedRef = useRef(false);
+  useEffect(() => {
+    if (!printOnOpen || printedRef.current) return;
+    printedRef.current = true;
+    void handlePrint();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [printOnOpen]);
+
   return (
     <div className="market-modal-overlay" role="dialog" aria-modal="true" aria-label="Ticket de cierre de caja">
       <div className="market-modal-card market-close-report">
         <div className="market-close-report__paper">
-          {rows.map((row, index) => {
-            if (row.kind === "divider") return <hr key={index} />;
-            if (row.kind === "row") {
-              return (
-                <p key={index} className={row.strong ? "market-close-report__row is-strong" : "market-close-report__row"}>
-                  <span>{row.label}</span>
-                  <span>{row.value}</span>
-                </p>
-              );
-            }
-            return (
-              <p key={index} className={`market-close-report__${row.kind}`}>
-                {row.text}
-              </p>
-            );
-          })}
+          <CloseRows rows={rows} />
         </div>
         <div className="market-close-report__actions">
           <button type="button" className="market-button market-button--ghost" onClick={onClose}>
-            {exitAfterPrint ? "Salir sin imprimir" : "Cerrar"}
+            {printOnOpen ? "Salir" : "Cerrar"}
           </button>
-          <button type="button" className="market-button market-button--primary" disabled={isPrinting} onClick={() => void handlePrint()} autoFocus>
-            {isPrinting ? "Imprimiendo..." : exitAfterPrint ? "Imprimir y salir" : "Imprimir"}
+          <button type="button" className="market-button market-button--primary" disabled={isPrinting} onClick={() => void handlePrint()}>
+            {isPrinting ? "Imprimiendo..." : printOnOpen ? "Imprimir de nuevo" : "Imprimir"}
           </button>
         </div>
       </div>
