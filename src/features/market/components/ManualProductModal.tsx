@@ -9,12 +9,6 @@ type ManualProductModalProps = {
   // boton original "Producto Manual" no pasa `title`, asi que se comporta
   // identico a como era antes.
   title?: string;
-  // Tablet del fondo (03/11/2026, pedido explicito): ahi SI se quiere
-  // teclado numerico (el mostrador no). inputMode="numeric" + type="text"
-  // (nunca type="tel") abre el numerico simple de 0 a 9 -- "tel" abre el
-  // de discado de telefono, con +/*/#, que es lo que se habia quejado de
-  // que parecia "una calculadora cientifica".
-  numericKeyboard?: boolean;
   // Frutas y verduras con lista de precios (10/12/2026): arranca con el
   // precio guardado y, al editar la lista, el boton dice "Guardar".
   initialPrice?: number;
@@ -23,7 +17,7 @@ type ManualProductModalProps = {
   onConfirm: (price: number) => void;
 };
 
-export function ManualProductModal({ title = "Producto Manual", numericKeyboard = false, initialPrice, confirmLabel = "Agregar", onClose, onConfirm }: ManualProductModalProps) {
+export function ManualProductModal({ title = "Producto Manual", initialPrice, confirmLabel = "Agregar", onClose, onConfirm }: ManualProductModalProps) {
   const [priceInput, setPriceInput] = useState(initialPrice ? String(initialPrice) : "");
   const [error, setError] = useState("");
   const priceInputRef = useRef<HTMLInputElement>(null);
@@ -69,7 +63,9 @@ export function ManualProductModal({ title = "Producto Manual", numericKeyboard 
               value={priceInput}
               onChange={(event) => setPriceInput(sanitizePriceInput(event.target.value))}
               type="text"
-              inputMode={numericKeyboard ? "numeric" : undefined}
+              // Siempre teclado de numeros, igual que "Escanear aqui" (30/12/2026). Nunca type="tel": abre el de discado.
+              inputMode="numeric"
+              autoComplete="off"
               placeholder="Ej: 150"
             />
           </label>
