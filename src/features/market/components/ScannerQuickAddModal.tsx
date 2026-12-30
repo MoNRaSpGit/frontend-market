@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fetchSuggestedName } from "../market.api";
+import { fetchSuggestion } from "../market.api";
 import { useEscapeToCancel } from "../hooks/useEscapeToCancel";
 import { sanitizePriceInput } from "../services/market.priceInput";
 
@@ -16,6 +16,7 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [suggestedName, setSuggestedName] = useState<string | null>(null);
+  const [suggestedPrice, setSuggestedPrice] = useState<string | null>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -32,19 +33,33 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  // Base general (28/12/2026): si el codigo ya lo conoce otro comercio, se sugiere el nombre (se puede cambiar).
-  // El precio lo pone siempre la persona. Si no hay sugerencia o falla, todo sigue como antes.
+  // Base general (28/12/2026): si el codigo ya lo conoce otro comercio, se sugieren nombre y, desde el
+  // 30/12/2026, precio (se pueden cambiar; nunca pisan lo ya escrito). Si no hay sugerencia o falla, todo sigue como antes.
   useEffect(() => {
     let cancelled = false;
-    void fetchSuggestedName(barcode).then((suggestion) => {
-      if (cancelled || !suggestion) return;
-      setSuggestedName(suggestion);
-      setName((current) => current || suggestion);
+    void fetchSuggestion(barcode).then(({ name: nextName, price }) => {
+      if (cancelled) return;
+      if (nextName) {
+        setSuggestedName(nextName);
+        setName((current) => current || nextName);
+      }
+      if (price !== null) {
+        const nextPrice = String(price);
+        setSuggestedPrice(nextPrice);
+        setPriceInput((current) => current || nextPrice);
+      }
     });
     return () => {
       cancelled = true;
     };
   }, [barcode]);
+
+  // Precio sugerido recien puesto: queda seleccionado, asi al escribir otro lo reemplaza.
+  useEffect(() => {
+    if (suggestedPrice && priceInputRef.current?.value === suggestedPrice && document.activeElement === priceInputRef.current) {
+      priceInputRef.current.select();
+    }
+  }, [suggestedPrice]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,6 +134,7 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
               placeholder="Ej: 150"
               disabled={isSubmitting}
             />
+            {suggestedPrice && priceInput === suggestedPrice ? <small className="market-enter-hint">Precio sugerido. Fijate si es el tuyo antes de guardar.</small> : null}
           </label>
 
           <label className="market-modal-field">
