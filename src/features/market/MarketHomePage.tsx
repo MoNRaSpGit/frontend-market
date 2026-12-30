@@ -16,7 +16,7 @@ import { createRequestKeeper } from "./market.account";
 import type { CartItem, MarketClient, MarketPaymentMethod, MarketPointsAward, MarketPointsClient, MarketShift, MarketShiftSession, MarketUser } from "./market.types";
 import { printSaleTicket } from "./services/market.print";
 import { TICKET_BRAND } from "./services/market.ticketImage";
-import { TENANT_TICKET_BRANDS } from "./tenantBrands";
+import { TENANT_TICKET_BRANDS, ticketStoreName } from "./tenantBrands";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { MarketDashboardScreen } from "./screens/MarketDashboardScreen";
 import { PagosScreen } from "./screens/PagosScreen";
@@ -132,7 +132,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
   // El ticket sale con la marca del comercio de la sesion (cada cliente la suya: nombre, telefono y logo).
   useEffect(() => {
     const brand = TENANT_TICKET_BRANDS[user.tenantSlug] ?? {};
-    TICKET_BRAND.name = brand.logoHasName ? "" : user.tenantName.toUpperCase();
+    TICKET_BRAND.name = brand.logoHasName ? "" : ticketStoreName(user.tenantSlug, user.tenantName).toUpperCase();
     TICKET_BRAND.phone = brand.phone ?? "";
     TICKET_BRAND.logoFile = brand.logoFile ?? "";
   }, [user.tenantName, user.tenantSlug]);
@@ -390,7 +390,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       </header>
 
       {isClosingShift && currentShift ? (
-        <CloseShiftModal sessionId={currentShift.id} shiftName={currentShift.shiftName} storeName={user.tenantName} onCancel={() => setIsClosingShift(false)} onClosed={onLogout} />
+        <CloseShiftModal sessionId={currentShift.id} shiftName={currentShift.shiftName} storeName={ticketStoreName(user.tenantSlug, user.tenantName)} onCancel={() => setIsClosingShift(false)} onClosed={onLogout} />
       ) : null}
 
       {activeTopTab === "clientes" ? (
@@ -398,7 +398,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       ) : activeTopTab === "stock" ? (
         <StockScreen tenantSlug={user.tenantSlug} />
       ) : activeTopTab === "panel" ? (
-        <MarketDashboardScreen storeName={user.tenantName} isAdmin={user.role === "admin"} />
+        <MarketDashboardScreen storeName={ticketStoreName(user.tenantSlug, user.tenantName)} isAdmin={user.role === "admin"} />
       ) : activeTopTab === "pagos" ? (
         <PagosScreen />
       ) : activeTopTab === "puntos" ? (
@@ -406,7 +406,7 @@ export function MarketHomePage({ user, shifts, currentShift, onShiftsChange, onL
       ) : activeTopTab === "mes" ? (
         <MonthScreen />
       ) : activeTopTab === "turnos" ? (
-        <ShiftsScreen shifts={shifts} storeName={user.tenantName} onShiftsChange={onShiftsChange} />
+        <ShiftsScreen shifts={shifts} storeName={ticketStoreName(user.tenantSlug, user.tenantName)} onShiftsChange={onShiftsChange} />
       ) : activeTopTab === "monitoreo" ? (
         <MonitorScreen />
       ) : (
